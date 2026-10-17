@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <title>Portal de Compras</title>
+    <ResourcePreloader />
+    @DxResourceManager.RegisterTheme(TemaPortal)
+    @DxResourceManager.RegisterScripts()
+    <link rel="stylesheet" href="@Assets["css/icones.css"]" />
+    <link rel="stylesheet" href="@Assets["css/portal.css"]" />
+    <link rel="stylesheet" href="@Assets["PortalCompras.styles.css"]" />
+    <ImportMap />
+    <HeadOutlet @rendermode="ModoInterativo" />
+</head>
+
+<body>
+    <Routes @rendermode="ModoInterativo" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    // Interativo no servidor, sem pre-renderizacao (evita carregar os dados duas vezes)
+    private static readonly IComponentRenderMode ModoInterativo = new InteractiveServerRenderMode(prerender: false);
+
+    // Tema Fluent do DevExpress com a cor principal do portal (verde petroleo)
+    private static readonly ITheme TemaPortal = Themes.Fluent.Clone(propriedades =>
+    {
+        propriedades.Name = "PortalCompras";
+        propriedades.Mode = ThemeMode.Light;
+        propriedades.ApplyToPageElements = true;
+        propriedades.SetCustomAccentColor("#0f766e");
+    });
+}

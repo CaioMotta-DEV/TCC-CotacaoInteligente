@@ -1,0 +1,17 @@
+@* Etiqueta colorida para as situacoes (cotacao, participacao do fornecedor e item) *@
+
+<span class="etiqueta @ClasseCss">@Situacao.ObterDescricao()</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public Enum Situacao { get; set; } = default!;
+
+    private string ClasseCss => Situacao switch
+    {
+        SituacaoCotacao.EmAndamento => "etiqueta-andamento",
+        SituacaoCotacao.EmAnalise => "etiqueta-analise",
+        SituacaoParticipacao.Respondida or SituacaoRespostaItem.Respondido => "etiqueta-sucesso",
+        SituacaoParticipacao.Declinada or SituacaoRespostaItem.Declinado => "etiqueta-perigo",
+        _ => "etiqueta-pendente"
+    };
+}

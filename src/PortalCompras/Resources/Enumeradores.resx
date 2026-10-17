@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- SituacaoCotacao -->
+  <data name="SituacaoCotacao_EmAndamento" xml:space="preserve">
+    <value>Em andamento</value>
+  </data>
+  <data name="SituacaoCotacao_EmAnalise" xml:space="preserve">
+    <value>Em análise</value>
+  </data>
+
+  <!-- SituacaoParticipacao -->
+  <data name="SituacaoParticipacao_Pendente" xml:space="preserve">
+    <value>Aguardando resposta</value>
+  </data>
+  <data name="SituacaoParticipacao_Respondida" xml:space="preserve">
+    <value>Respondida</value>
+  </data>
+  <data name="SituacaoParticipacao_Declinada" xml:space="preserve">
+    <value>Não participou</value>
+  </data>
+
+  <!-- SituacaoRespostaItem -->
+  <data name="SituacaoRespostaItem_Pendente" xml:space="preserve">
+    <value>Pendente</value>
+  </data>
+  <data name="SituacaoRespostaItem_Respondido" xml:space="preserve">
+    <value>Respondido</value>
+  </data>
+  <data name="SituacaoRespostaItem_Declinado" xml:space="preserve">
+    <value>Declinado</value>
+  </data>
+</root>

@@ -1,0 +1,18 @@
+@* Lista de erros de validacao exibida no topo das janelas *@
+
+@if (Erros.Count > 0)
+{
+    <div class="alerta alerta-erro">
+        <ul>
+            @foreach (var erro in Erros)
+            {
+                <li>@erro</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<string> Erros { get; set; } = [];
+}

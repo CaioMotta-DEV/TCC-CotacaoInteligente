@@ -1,0 +1,132 @@
+@* Janela de resposta: um item ("Responder item") ou varios ("Responder todas") *@
+
+<DxPopup @bind-Visible="_visivel"
+         HeaderText="@Titulo"
+         Width="1050px"
+         MaxWidth="96vw"
+         MaxHeight="92vh"
+         Scrollable="true"
+         AllowDrag="true"
+         CloseOnOutsideClick="false"
+         ShowFooter="true">
+
+    <BodyContentTemplate Context="corpo">
+        <AlertaErros Erros="_erros" />
+
+        @if (_emLote)
+        {
+            @* Valores preenchidos aqui podem ser copiados para todos os itens de uma vez *@
+            <div class="painel-padroes">
+                <div class="cartao-titulo" style="border: 0; margin-bottom: .25rem;">Aplicar a todos os itens</div>
+                <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
+                    <DxFormLayoutItem Caption="Condição de pagamento" ColSpanMd="3">
+                        <DxComboBox Data="Condicoes"
+                                    TextFieldName="@nameof(OpcaoCombo.Descricao)"
+                                    ValueFieldName="@nameof(OpcaoCombo.Id)"
+                                    @bind-Value="_padraoIdCondicao"
+                                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem Caption="Prazo de entrega (dias)" ColSpanMd="2">
+                        <DxSpinEdit @bind-Value="_padraoPrazo" MinValue="0" />
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem Caption="ICMS (%)" ColSpanMd="2">
+                        <DxSpinEdit @bind-Value="_padraoIcms" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem Caption="IPI (%)" ColSpanMd="2">
+                        <DxSpinEdit @bind-Value="_padraoIpi" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="3">
+                        <div class="barra-ferramentas" style="justify-content: flex-end; margin: 1.4rem 0 0;">
+                            <DxButton Text="Aplicar a todos"
+                                      IconCssClass="icone icone-aplicar-todos"
+                                      RenderStyle="ButtonRenderStyle.Primary"
+                                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                      Click="AplicarATodos" />
+                        </div>
+                    </DxFormLayoutItem>
+                </DxFormLayout>
+            </div>
+
+            <div class="alerta alerta-info">Itens sem valor unitário continuarão pendentes.</div>
+        }
+
+        @if (TotalPaginas > 1)
+        {
+            <div class="lista-cabecalho">
+                <DxPager PageCount="TotalPaginas" @bind-ActivePageIndex="_paginaAtual" VisibleNumericButtonCount="5" />
+                <span>Total de itens: <b>@_itens.Count</b></span>
+            </div>
+        }
+
+        @foreach (var item in ItensDaPagina)
+        {
+            <div class="resposta-item-bloco">
+                <div class="item-titulo">
+                    <span class="item-numero">@item.NrSequencia</span>
+                    <span>@item.Titulo</span>
+                </div>
+
+                <div class="item-detalhe">
+                    <span>NCM: <b>@(item.NrNcm ?? "-")</b></span>
+                    <span>Aplicação: <b>@(item.DsAplicacao ?? "-")</b></span>
+                </div>
+
+                <div class="item-formulario">
+                    <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
+                        <DxFormLayoutItem Caption="Valor unitário (R$) *" ColSpanMd="3">
+                            <DxSpinEdit @bind-Value="item.VlUnitario" MinValue="0m" DisplayFormat="N4" NullText="0,0000" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="Condição de pagamento" ColSpanMd="3">
+                            <DxComboBox Data="Condicoes"
+                                        TextFieldName="@nameof(OpcaoCombo.Descricao)"
+                                        ValueFieldName="@nameof(OpcaoCombo.Id)"
+                                        @bind-Value="item.IdCondicaoPagamento"
+                                        ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="Prazo de entrega (dias)" ColSpanMd="2">
+                            <DxSpinEdit @bind-Value="item.QtPrazoEntrega" MinValue="0" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="Frete (R$)" ColSpanMd="2">
+                            <DxSpinEdit @bind-Value="item.VlFrete" MinValue="0m" DisplayFormat="N2" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="Total do item" ColSpanMd="2">
+                            <span class="valor-total">@item.VlTotal.ToString("C2")</span>
+                        </DxFormLayoutItem>
+
+                        <DxFormLayoutItem Caption="Marca" ColSpanMd="3">
+                            <DxTextBox @bind-Text="item.DsMarca" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="Modelo" ColSpanMd="3">
+                            <DxTextBox @bind-Text="item.DsModelo" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="ICMS (%)" ColSpanMd="2">
+                            <DxSpinEdit @bind-Value="item.PcIcms" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem Caption="IPI (%)" ColSpanMd="2">
+                            <DxSpinEdit @bind-Value="item.PcIpi" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
+                        </DxFormLayoutItem>
+
+                        <DxFormLayoutItem Caption="Observação" ColSpanMd="12">
+                            <DxTextBox @bind-Text="item.DsObservacao" NullText="Informações adicionais sobre este item" />
+                        </DxFormLayoutItem>
+                    </DxFormLayout>
+                </div>
+            </div>
+        }
+    </BodyContentTemplate>
+
+    <FooterContentTemplate Context="rodape">
+        <div class="rodape-janela">
+            <DxButton Text="Fechar"
+                      IconCssClass="icone icone-fechar"
+                      RenderStyle="ButtonRenderStyle.Secondary"
+                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                      Click="Fechar" />
+            <DxButton Text="Salvar e fechar"
+                      IconCssClass="icone icone-salvar"
+                      RenderStyle="ButtonRenderStyle.Primary"
+                      Enabled="!_salvando"
+                      Click="SalvarAsync" />
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

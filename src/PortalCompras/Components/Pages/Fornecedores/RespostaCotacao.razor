@@ -1,0 +1,162 @@
+@page "/fornecedor/cotacao/{IdCotacaoFornecedor:int}"
+
+<PageTitle>Responder cotação | Portal de Compras</PageTitle>
+
+@if (_erroCarregamento is not null)
+{
+    <div class="alerta alerta-erro">@_erroCarregamento</div>
+    <DxButton Text="Voltar para a empresa" IconCssClass="icone icone-voltar" Click="Fechar" />
+}
+else if (_participacao is null)
+{
+    <div class="cartao">Carregando cotação...</div>
+}
+else
+{
+    <div class="resposta-janela">
+
+        @* ---------- Cabecalho da janela ---------- *@
+        <div class="resposta-cabecalho">
+            <span>Cotação @_participacao.NumeroFormatado - @_participacao.DsCotacao - @_participacao.NmEmpresa</span>
+            <button type="button" title="Fechar" @onclick="Fechar">
+                <span class="icone icone-grande icone-limpar"></span>
+            </button>
+        </div>
+
+        <div class="resposta-informacoes">
+            <div><strong>Abertura:</strong> @_participacao.DtAbertura.ToString("dd/MM/yyyy HH:mm")</div>
+            <div><strong>Encerramento:</strong> @_participacao.DtEncerramento.ToString("dd/MM/yyyy HH:mm")</div>
+            <div><strong>Comprador:</strong> @(_participacao.NmComprador ?? "-")</div>
+            <div><strong>Cotação:</strong> <EtiquetaSituacao Situacao="_participacao.CdSituacao" /></div>
+            <div><strong>Sua participação:</strong> <EtiquetaSituacao Situacao="_participacao.CdSituacaoParticipacao" /></div>
+            @if (!string.IsNullOrWhiteSpace(_participacao.DsObservacao))
+            {
+                <div style="grid-column: 1 / -1; white-space: normal;"><strong>Observação:</strong> @_participacao.DsObservacao</div>
+            }
+        </div>
+
+        <div class="resposta-corpo">
+
+            @* ---------- Barra de acoes ---------- *@
+            <div class="barra-ferramentas">
+                <span class="botao-ia-grupo">
+                    @* Funcionalidade de IA sera implementada na proxima etapa do TCC *@
+                    <DxButton Id="botao-preenchimento-inteligente"
+                              Text="Preenchimento inteligente"
+                              IconCssClass="icone icone-ia"
+                              RenderStyle="ButtonRenderStyle.Primary"
+                              Enabled="_participacao.PermiteResposta" />
+                    <DxButton Id="botao-ajuda-ia"
+                              title="O que é o Preenchimento inteligente?"
+                              IconCssClass="icone icone-grande icone-ajuda"
+                              RenderStyle="ButtonRenderStyle.Primary"
+                              RenderStyleMode="ButtonRenderStyleMode.Text"
+                              Click="AlternarAjuda" />
+                </span>
+
+                <DxButton Text="Responder todas"
+                          IconCssClass="icone icone-responder-todas"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          Enabled="_participacao.PermiteResposta"
+                          Click="ResponderTodas" />
+                <DxButton Text="Não participar"
+                          IconCssClass="icone icone-declinar"
+                          RenderStyle="ButtonRenderStyle.Danger"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          Enabled="_participacao.PermiteResposta"
+                          Click="NaoParticiparAsync" />
+
+                <span class="espacador"></span>
+
+                <DxButton Text="Fechar"
+                          IconCssClass="icone icone-fechar"
+                          RenderStyle="ButtonRenderStyle.Secondary"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          Click="Fechar" />
+            </div>
+
+            <DxFlyout @bind-IsOpen="_ajudaVisivel"
+                      PositionTarget="#botao-ajuda-ia"
+                      PreventCloseOnPositionTargetClick="true"
+                      CloseOnOutsideClick="true"
+                      HeaderVisible="true"
+                      HeaderText="Preenchimento inteligente"
+                      Width="380px">
+                <BodyContentTemplate>
+                    <div class="ajuda-texto">@Mensagens.AjudaPreenchimentoInteligente</div>
+                </BodyContentTemplate>
+            </DxFlyout>
+
+            @* ---------- Situacao das respostas ---------- *@
+            <div class="alerta @ClasseStatus">@TextoStatus</div>
+
+            @* ---------- Itens (paginados) ---------- *@
+            <h3 class="cartao-titulo">Itens para resposta</h3>
+
+            <div class="lista-cabecalho">
+                <DxPager PageCount="TotalPaginas"
+                         @bind-ActivePageIndex="_paginaAtual"
+                         VisibleNumericButtonCount="5" />
+                <span>Total de itens: <b>@_itens.Count</b></span>
+            </div>
+
+            @foreach (var item in ItensDaPagina)
+            {
+                <div class="item-cartao @ClasseItem(item)">
+                    <div class="item-titulo">
+                        <span class="item-numero">@item.NrSequencia</span>
+                        <span>@item.Titulo</span>
+                        <EtiquetaSituacao Situacao="item.Situacao" />
+                    </div>
+
+                    @if (item.Situacao == SituacaoRespostaItem.Respondido)
+                    {
+                        <div class="item-resumo">
+                            <span>Valor unitário: <b>@item.VlUnitario?.ToString("C4")</b></span>
+                            <span>Total: <b>@item.VlTotal.ToString("C2")</b></span>
+                            <span>Marca: <b>@(item.DsMarca ?? "-")</b></span>
+                            <span>Prazo: <b>@(item.QtPrazoEntrega is null ? "-" : $"{item.QtPrazoEntrega} dia(s)")</b></span>
+                            <span>Condição: <b>@DescricaoCondicao(item.IdCondicaoPagamento)</b></span>
+                        </div>
+                    }
+
+                    @if (_participacao.PermiteResposta)
+                    {
+                        <div class="item-acoes">
+                            @if (item.Situacao == SituacaoRespostaItem.Declinado)
+                            {
+                                <DxButton Text="Desfazer declínio"
+                                          IconCssClass="icone icone-desfazer"
+                                          RenderStyle="ButtonRenderStyle.Secondary"
+                                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                          SizeMode="SizeMode.Small"
+                                          Click="() => ReabrirItemAsync(item)" />
+                            }
+                            else
+                            {
+                                <DxButton Text="@(item.Situacao == SituacaoRespostaItem.Respondido ? "Editar resposta" : "Responder item")"
+                                          IconCssClass="icone icone-responder"
+                                          RenderStyle="ButtonRenderStyle.Primary"
+                                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                          SizeMode="SizeMode.Small"
+                                          Click="() => ResponderItem(item)" />
+                                <DxButton Text="Declinar item"
+                                          IconCssClass="icone icone-declinar"
+                                          RenderStyle="ButtonRenderStyle.Danger"
+                                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                          SizeMode="SizeMode.Small"
+                                          Click="() => DeclinarItemAsync(item)" />
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <RespostaJanela @ref="_janela"
+                    IdCotacaoFornecedor="IdCotacaoFornecedor"
+                    Condicoes="_condicoes"
+                    Salvo="AoSalvarRespostasAsync" />
+}

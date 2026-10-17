@@ -1,0 +1,23 @@
+# Build
+bin/
+obj/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# macOS
+.DS_Store
+
+# Configuracao local (connection string e senha do banco)
+src/PortalCompras/appsettings.Development.json
+src/PortalCompras/appsettings.*.local.json
+
+# Segredos e licenca
+**/secrets.json
+**/DevExpress_License.txt
+.env
+.env.*

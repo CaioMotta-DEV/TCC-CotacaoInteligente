@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PortalCompras</RootNamespace>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DevExpress.Blazor" Version="26.1.5" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+  </ItemGroup>
+
+  <!-- Consultas SQL em XML: copiadas para a pasta de saida e lidas em tempo de execucao -->
+  <ItemGroup>
+    <None Update="Dados\Consultas\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Resources: a classe fortemente tipada e gerada automaticamente na compilacao -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Mensagens.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Mensagens.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PortalCompras.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Mensagens</StronglyTypedClassName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Enumeradores.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Enumeradores.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PortalCompras.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Enumeradores</StronglyTypedClassName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\DevExpressPtBr.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)DevExpressPtBr.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PortalCompras.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>DevExpressPtBr</StronglyTypedClassName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

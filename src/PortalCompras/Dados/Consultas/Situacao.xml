@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modulo: Situacao
+  Comandos que mantem as situacoes da cotacao e da participacao dos fornecedores.
+  Situacao da cotacao:      1 = Em andamento | 2 = Em analise
+  Situacao da participacao: 1 = Pendente     | 2 = Respondida | 3 = Declinada
+-->
+<consultas>
+
+  <!-- Cotacoes em andamento cujo prazo de encerramento ja passou vao para "Em analise" -->
+  <consulta nome="AtualizarCotacoesVencidas">
+    <![CDATA[
+      UPDATE tb_cotacao
+         SET cd_situacao = 2
+       WHERE cd_situacao = 1
+         AND dt_encerramento <= @dt_atual
+    ]]>
+  </consulta>
+
+  <!--
+    Fornecedor que tem resposta (ofertada ou declinada) para todos os itens fica "Respondida",
+    caso contrario volta para "Pendente". Quem declinou a cotacao inteira (3) nao e alterado.
+  -->
+  <consulta nome="AtualizarParticipacoes">
+    <![CDATA[
+      UPDATE tb_cotacao_fornecedor cf
+         SET cd_situacao_participacao = CASE WHEN t.qt_itens > 0 AND t.qt_respostas >= t.qt_itens THEN 2 ELSE 1 END,
+             dt_resposta              = CASE WHEN t.qt_itens > 0 AND t.qt_respostas >= t.qt_itens THEN @dt_atual ELSE NULL END
+        FROM (SELECT x.id_cotacao_fornecedor,
+                     (SELECT COUNT(*) FROM tb_cotacao_item i
+                       WHERE i.id_cotacao = x.id_cotacao)                        AS qt_itens,
+                     (SELECT COUNT(*) FROM tb_cotacao_resposta r
+                       WHERE r.id_cotacao_fornecedor = x.id_cotacao_fornecedor)  AS qt_respostas
+                FROM tb_cotacao_fornecedor x
+               WHERE x.id_cotacao = @id_cotacao) t
+       WHERE cf.id_cotacao_fornecedor = t.id_cotacao_fornecedor
+         AND cf.cd_situacao_participacao <> 3
+    ]]>
+  </consulta>
+
+  <!-- "Em analise" quando o prazo acabou ou nenhum fornecedor esta pendente; senao "Em andamento" -->
+  <consulta nome="RecalcularSituacaoCotacao">
+    <![CDATA[
+      UPDATE tb_cotacao c
+         SET cd_situacao = CASE WHEN c.dt_encerramento <= @dt_atual
+                                  OR NOT EXISTS (SELECT 1
+                                                   FROM tb_cotacao_fornecedor cf
+                                                  WHERE cf.id_cotacao = c.id_cotacao
+                                                    AND cf.cd_situacao_participacao = 1)
+                                THEN 2
+                                ELSE 1
+                           END
+       WHERE c.id_cotacao = @id_cotacao
+    ]]>
+  </consulta>
+
+</consultas>

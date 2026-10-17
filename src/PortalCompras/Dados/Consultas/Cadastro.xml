@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modulo: Cadastro
+  Consultas de apoio (empresa logada e listas dos combos).
+  Os aliases entre aspas devem ter o mesmo nome das propriedades das classes em /Modelos.
+-->
+<consultas>
+
+  <consulta nome="ObterEmpresa">
+    <![CDATA[
+      SELECT e.id_empresa       AS "IdEmpresa",
+             e.nm_razao_social  AS "NmRazaoSocial",
+             e.nm_fantasia      AS "NmFantasia",
+             e.nr_cnpj          AS "NrCnpj"
+        FROM tb_empresa e
+       WHERE e.id_empresa = @id_empresa
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarProdutos">
+    <![CDATA[
+      SELECT p.id_produto         AS "IdProduto",
+             p.nr_codigo_interno  AS "NrCodigoInterno",
+             p.ds_produto         AS "DsProduto",
+             p.id_unidade_medida  AS "IdUnidadeMedida"
+        FROM tb_produto p
+       WHERE p.fl_ativo = TRUE
+       ORDER BY p.ds_produto
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarUnidadesMedida">
+    <![CDATA[
+      SELECT u.id_unidade_medida  AS "IdUnidadeMedida",
+             u.sg_unidade         AS "SgUnidade",
+             u.ds_unidade         AS "DsUnidade"
+        FROM tb_unidade_medida u
+       WHERE u.fl_ativo = TRUE
+       ORDER BY u.sg_unidade
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarFornecedores">
+    <![CDATA[
+      SELECT f.id_fornecedor    AS "IdFornecedor",
+             f.nm_razao_social  AS "NmRazaoSocial",
+             f.nm_fantasia      AS "NmFantasia",
+             f.nr_cnpj          AS "NrCnpj",
+             f.ds_email         AS "DsEmail"
+        FROM tb_fornecedor f
+       WHERE f.fl_ativo = TRUE
+       ORDER BY f.nm_razao_social
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarCondicoesPagamento">
+    <![CDATA[
+      SELECT c.id_condicao_pagamento AS "Id",
+             c.ds_condicao           AS "Descricao"
+        FROM tb_condicao_pagamento c
+       WHERE c.fl_ativo = TRUE
+       ORDER BY c.qt_dias, c.ds_condicao
+    ]]>
+  </consulta>
+
+</consultas>

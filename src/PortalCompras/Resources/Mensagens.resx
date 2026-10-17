@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Cotacao: validacoes -->
+  <data name="DescricaoObrigatoria" xml:space="preserve">
+    <value>Informe a descrição da cotação.</value>
+  </data>
+  <data name="EncerramentoInvalido" xml:space="preserve">
+    <value>A data de encerramento deve ser posterior à data de abertura.</value>
+  </data>
+  <data name="EncerramentoNoPassado" xml:space="preserve">
+    <value>O prazo de encerramento deve ser uma data futura.</value>
+  </data>
+  <data name="ItemObrigatorio" xml:space="preserve">
+    <value>Adicione pelo menos um item à cotação.</value>
+  </data>
+  <data name="FornecedorObrigatorio" xml:space="preserve">
+    <value>Adicione pelo menos um fornecedor à cotação.</value>
+  </data>
+  <data name="ProdutoObrigatorio" xml:space="preserve">
+    <value>Selecione o produto do item.</value>
+  </data>
+  <data name="UnidadeObrigatoria" xml:space="preserve">
+    <value>Selecione a unidade de medida do item.</value>
+  </data>
+  <data name="QuantidadeInvalida" xml:space="preserve">
+    <value>A quantidade do item deve ser maior que zero.</value>
+  </data>
+  <data name="FornecedorNaoSelecionado" xml:space="preserve">
+    <value>Selecione o fornecedor que será adicionado.</value>
+  </data>
+  <data name="FornecedorJaAdicionado" xml:space="preserve">
+    <value>Este fornecedor já foi adicionado à cotação.</value>
+  </data>
+
+  <!-- Cotacao: confirmacoes e sucesso -->
+  <data name="CotacaoCriada" xml:space="preserve">
+    <value>Cotação {0} criada e enviada aos fornecedores.</value>
+  </data>
+  <data name="CotacaoAtualizada" xml:space="preserve">
+    <value>Cotação {0} atualizada com sucesso.</value>
+  </data>
+  <data name="CotacaoExcluida" xml:space="preserve">
+    <value>Cotação {0} excluída.</value>
+  </data>
+  <data name="ConfirmarExclusaoCotacao" xml:space="preserve">
+    <value>Deseja realmente excluir a cotação {0}? Os itens, fornecedores e respostas vinculados também serão removidos.</value>
+  </data>
+  <data name="CotacaoNaoEncontrada" xml:space="preserve">
+    <value>Cotação não encontrada.</value>
+  </data>
+
+  <!-- Resposta do fornecedor -->
+  <data name="ParticipacaoNaoEncontrada" xml:space="preserve">
+    <value>Participação do fornecedor não encontrada.</value>
+  </data>
+  <data name="NenhumItemRespondido" xml:space="preserve">
+    <value>Nenhum item respondido.</value>
+  </data>
+  <data name="ResumoRespostas" xml:space="preserve">
+    <value>{0} de {1} itens respondidos. Itens declinados: {2}.</value>
+  </data>
+  <data name="TodosItensRespondidos" xml:space="preserve">
+    <value>Todos os itens foram respondidos. A proposta já está disponível para a empresa.</value>
+  </data>
+  <data name="CotacaoEmAnalise" xml:space="preserve">
+    <value>Esta cotação está em análise e não aceita mais respostas.</value>
+  </data>
+  <data name="ParticipacaoDeclinada" xml:space="preserve">
+    <value>Você informou que não vai participar desta cotação.</value>
+  </data>
+  <data name="ValorUnitarioObrigatorio" xml:space="preserve">
+    <value>Informe o valor unitário do item {0}.</value>
+  </data>
+  <data name="NenhumValorInformado" xml:space="preserve">
+    <value>Informe o valor unitário de pelo menos um item.</value>
+  </data>
+  <data name="RespostasSalvas" xml:space="preserve">
+    <value>{0} item(ns) respondido(s) com sucesso.</value>
+  </data>
+  <data name="ItemDeclinado" xml:space="preserve">
+    <value>Item {0} declinado.</value>
+  </data>
+  <data name="ItemReaberto" xml:space="preserve">
+    <value>Item {0} voltou para pendente.</value>
+  </data>
+  <data name="ConfirmarNaoParticipar" xml:space="preserve">
+    <value>Confirma que não vai participar da cotação {0}? Depois de confirmado não será possível enviar respostas.</value>
+  </data>
+  <data name="NaoParticipacaoRegistrada" xml:space="preserve">
+    <value>Não participação registrada na cotação {0}.</value>
+  </data>
+  <data name="AjudaPreenchimentoInteligente" xml:space="preserve">
+    <value>Anexe o orçamento que você já emitiu no seu ERP, sistema comercial ou planilha (PDF, Excel, Word ou imagem). A inteligência artificial interpreta o documento, relaciona os produtos ofertados aos itens desta cotação e preenche automaticamente preços, marcas, prazos, impostos e condições. Antes de enviar, você revisa e ajusta cada item.</value>
+  </data>
+
+  <!-- Geral -->
+  <data name="ErroOperacao" xml:space="preserve">
+    <value>Não foi possível concluir a operação: {0}</value>
+  </data>
+</root>

@@ -1,0 +1,137 @@
+@page "/"
+@page "/cotacoes"
+
+<PageTitle>Cotações | Portal de Compras</PageTitle>
+
+<div class="pagina-titulo">
+    <h1>Cotações</h1>
+    <p>Crie cotações, envie aos fornecedores e acompanhe os retornos.</p>
+</div>
+
+@if (_erroCarregamento is not null)
+{
+    <div class="alerta alerta-erro">@_erroCarregamento</div>
+}
+
+@* ---------- Filtros ---------- *@
+<div class="cartao">
+    <h3 class="cartao-titulo">Filtros</h3>
+
+    <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
+        <DxFormLayoutItem Caption="Pesquisar" ColSpanMd="5">
+            <DxTextBox @bind-Text="_filtro.Pesquisa"
+                       NullText="Número, descrição ou comprador"
+                       ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+        </DxFormLayoutItem>
+
+        <DxFormLayoutItem Caption="Situação" ColSpanMd="3">
+            <DxComboBox Data="_situacoes"
+                        TextFieldName="@nameof(OpcaoEnum<SituacaoCotacao>.Descricao)"
+                        ValueFieldName="@nameof(OpcaoEnum<SituacaoCotacao>.Valor)"
+                        @bind-Value="_filtro.Situacao"
+                        NullText="Todas"
+                        ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+        </DxFormLayoutItem>
+
+        <DxFormLayoutItem Caption="Abertura de" ColSpanMd="2">
+            <DxDateEdit @bind-Date="_filtro.DataInicial"
+                        NullText="dd/mm/aaaa"
+                        ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+        </DxFormLayoutItem>
+
+        <DxFormLayoutItem Caption="Abertura até" ColSpanMd="2">
+            <DxDateEdit @bind-Date="_filtro.DataFinal"
+                        NullText="dd/mm/aaaa"
+                        ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+        </DxFormLayoutItem>
+    </DxFormLayout>
+
+    <div class="barra-ferramentas" style="margin: .75rem 0 0; justify-content: flex-end;">
+        <DxButton Text="Limpar"
+                  IconCssClass="icone icone-limpar"
+                  RenderStyle="ButtonRenderStyle.Secondary"
+                  RenderStyleMode="ButtonRenderStyleMode.Outline"
+                  Click="LimparFiltrosAsync" />
+        <DxButton Text="Pesquisar"
+                  IconCssClass="icone icone-pesquisar"
+                  RenderStyle="ButtonRenderStyle.Primary"
+                  Click="PesquisarAsync" />
+    </div>
+</div>
+
+@* ---------- Grid de cotacoes ---------- *@
+<div class="cartao">
+    <div class="barra-ferramentas">
+        <DxButton Text="Adicionar"
+                  IconCssClass="icone icone-adicionar"
+                  RenderStyle="ButtonRenderStyle.Primary"
+                  Click="AbrirNovaCotacaoAsync" />
+        <span class="espacador"></span>
+        <span>Total de cotações: <b>@_cotacoes.Count</b></span>
+    </div>
+
+    <DxGrid Data="_cotacoes"
+            KeyFieldName="@nameof(CotacaoResumo.IdCotacao)"
+            PageSize="10"
+            PageSizeSelectorVisible="true"
+            PageSizeSelectorItems="_tamanhosPagina"
+            HighlightRowOnHover="true"
+            RowDoubleClick="AoClicarDuasVezesAsync">
+        <Columns>
+            <DxGridCommandColumn Caption="Ações" Width="120px"
+                                 NewButtonVisible="false" EditButtonVisible="false" DeleteButtonVisible="false">
+                <HeaderTemplate>Ações</HeaderTemplate>
+                <CellDisplayTemplate>
+                    @{ var cotacao = (CotacaoResumo)context.DataItem; }
+                    <div class="grid-acoes">
+                        <DxButton title="Visualizar"
+                                  IconCssClass="icone icone-visualizar"
+                                  RenderStyle="ButtonRenderStyle.Primary"
+                                  RenderStyleMode="ButtonRenderStyleMode.Text"
+                                  SizeMode="SizeMode.Small"
+                                  Click="() => AbrirCotacaoAsync(ModoJanela.Visualizar, cotacao.IdCotacao)" />
+                        <DxButton title="Editar"
+                                  IconCssClass="icone icone-editar"
+                                  RenderStyle="ButtonRenderStyle.Secondary"
+                                  RenderStyleMode="ButtonRenderStyleMode.Text"
+                                  SizeMode="SizeMode.Small"
+                                  Click="() => AbrirCotacaoAsync(ModoJanela.Editar, cotacao.IdCotacao)" />
+                        <DxButton title="Excluir"
+                                  IconCssClass="icone icone-excluir"
+                                  RenderStyle="ButtonRenderStyle.Danger"
+                                  RenderStyleMode="ButtonRenderStyleMode.Text"
+                                  SizeMode="SizeMode.Small"
+                                  Click="() => ExcluirCotacaoAsync(cotacao)" />
+                    </div>
+                </CellDisplayTemplate>
+            </DxGridCommandColumn>
+
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.NumeroFormatado)" Caption="Número" Width="100px">
+                <CellDisplayTemplate>
+                    <span class="grid-numero">@(((CotacaoResumo)context.DataItem).NumeroFormatado)</span>
+                </CellDisplayTemplate>
+            </DxGridDataColumn>
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.DsCotacao)" Caption="Descrição" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.NmComprador)" Caption="Comprador" Width="170px" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.DtAbertura)" Caption="Abertura"
+                              DisplayFormat="dd/MM/yyyy HH:mm" Width="140px" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.DtEncerramento)" Caption="Encerramento"
+                              DisplayFormat="dd/MM/yyyy HH:mm" Width="140px" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.QtItens)" Caption="Itens"
+                              Width="70px" TextAlignment="GridTextAlignment.Center" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.Retornos)" Caption="Retornos"
+                              Width="100px" TextAlignment="GridTextAlignment.Center" />
+            <DxGridDataColumn FieldName="@nameof(CotacaoResumo.CdSituacao)" Caption="Situação" Width="130px">
+                <CellDisplayTemplate>
+                    <EtiquetaSituacao Situacao="((CotacaoResumo)context.DataItem).CdSituacao" />
+                </CellDisplayTemplate>
+            </DxGridDataColumn>
+        </Columns>
+
+        <EmptyDataAreaTemplate>
+            <div style="padding: 1.5rem; text-align: center;">Nenhuma cotação encontrada.</div>
+        </EmptyDataAreaTemplate>
+    </DxGrid>
+</div>
+
+<CotacaoJanela @ref="_janela" Salvo="AoSalvarCotacaoAsync" />

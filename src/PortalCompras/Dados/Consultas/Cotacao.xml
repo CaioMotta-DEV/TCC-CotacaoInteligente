@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modulo: Cotacao
+  Consultas da tela de cotacoes (visao da empresa compradora).
+  Situacao da participacao: 1 = Pendente | 2 = Respondida | 3 = Declinada
+-->
+<consultas>
+
+  <!-- Grid principal. Os filtros sao opcionais: parametro nulo = sem filtro -->
+  <consulta nome="ListarCotacoes">
+    <![CDATA[
+      SELECT c.id_cotacao       AS "IdCotacao",
+             c.nr_cotacao       AS "NrCotacao",
+             c.nr_ano           AS "NrAno",
+             c.ds_cotacao       AS "DsCotacao",
+             c.nm_comprador     AS "NmComprador",
+             c.dt_abertura      AS "DtAbertura",
+             c.dt_encerramento  AS "DtEncerramento",
+             c.cd_situacao      AS "CdSituacao",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_item i
+               WHERE i.id_cotacao = c.id_cotacao)                    AS "QtItens",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_fornecedor cf
+               WHERE cf.id_cotacao = c.id_cotacao)                   AS "QtFornecedores",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_fornecedor cf
+               WHERE cf.id_cotacao = c.id_cotacao
+                 AND cf.cd_situacao_participacao <> 1)               AS "QtRetornos"
+        FROM tb_cotacao c
+       WHERE c.id_empresa = @id_empresa
+         AND (@ds_pesquisa IS NULL
+              OR c.ds_cotacao   ILIKE '%' || @ds_pesquisa || '%'
+              OR c.nm_comprador ILIKE '%' || @ds_pesquisa || '%'
+              OR LPAD(c.nr_cotacao::text, 4, '0') || '/' || RIGHT(c.nr_ano::text, 2) ILIKE '%' || @ds_pesquisa || '%')
+         AND (@cd_situacao IS NULL OR c.cd_situacao = @cd_situacao)
+         AND (@dt_inicial  IS NULL OR c.dt_abertura >= @dt_inicial)
+         AND (@dt_final    IS NULL OR c.dt_abertura <  @dt_final + interval '1 day')
+       ORDER BY c.nr_ano DESC, c.nr_cotacao DESC
+    ]]>
+  </consulta>
+
+  <consulta nome="ObterCotacao">
+    <![CDATA[
+      SELECT c.id_cotacao       AS "IdCotacao",
+             c.nr_cotacao       AS "NrCotacao",
+             c.nr_ano           AS "NrAno",
+             c.ds_cotacao       AS "DsCotacao",
+             c.nm_comprador     AS "NmComprador",
+             c.ds_observacao    AS "DsObservacao",
+             c.dt_abertura      AS "DtAbertura",
+             c.dt_encerramento  AS "DtEncerramento",
+             c.cd_situacao      AS "CdSituacao"
+        FROM tb_cotacao c
+       WHERE c.id_cotacao = @id_cotacao
+         AND c.id_empresa = @id_empresa
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarItensCotacao">
+    <![CDATA[
+      SELECT i.id_cotacao_item    AS "IdCotacaoItem",
+             i.nr_sequencia       AS "NrSequencia",
+             i.id_produto         AS "IdProduto",
+             p.nr_codigo_interno  AS "NrCodigoInterno",
+             p.ds_produto         AS "DsProduto",
+             i.id_unidade_medida  AS "IdUnidadeMedida",
+             u.sg_unidade         AS "SgUnidade",
+             i.qt_solicitada      AS "QtSolicitada",
+             i.vl_previsto        AS "VlPrevisto",
+             i.ds_aplicacao       AS "DsAplicacao"
+        FROM tb_cotacao_item i
+        JOIN tb_produto p        ON p.id_produto        = i.id_produto
+        JOIN tb_unidade_medida u ON u.id_unidade_medida = i.id_unidade_medida
+       WHERE i.id_cotacao = @id_cotacao
+       ORDER BY i.nr_sequencia
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarFornecedoresCotacao">
+    <![CDATA[
+      SELECT cf.id_cotacao_fornecedor     AS "IdCotacaoFornecedor",
+             cf.id_fornecedor             AS "IdFornecedor",
+             f.nm_razao_social            AS "NmRazaoSocial",
+             f.nr_cnpj                    AS "NrCnpj",
+             f.ds_email                   AS "DsEmail",
+             cf.cd_situacao_participacao  AS "CdSituacaoParticipacao",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_resposta r
+               WHERE r.id_cotacao_fornecedor = cf.id_cotacao_fornecedor
+                 AND r.fl_declinado = FALSE)  AS "QtItensRespondidos"
+        FROM tb_cotacao_fornecedor cf
+        JOIN tb_fornecedor f ON f.id_fornecedor = cf.id_fornecedor
+       WHERE cf.id_cotacao = @id_cotacao
+       ORDER BY f.nm_razao_social
+    ]]>
+  </consulta>
+
+  <!-- Numeracao sequencial por empresa e ano (ex.: 0004/26). Consulta escalar: alias "Value" -->
+  <consulta nome="ObterProximoNumero">
+    <![CDATA[
+      SELECT COALESCE(MAX(c.nr_cotacao), 0) + 1 AS "Value"
+        FROM tb_cotacao c
+       WHERE c.id_empresa = @id_empresa
+         AND c.nr_ano     = @nr_ano
+    ]]>
+  </consulta>
+
+</consultas>

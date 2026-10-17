@@ -1,0 +1,267 @@
+@* Janela de cotacao: usada para incluir, editar e visualizar *@
+
+<DxPopup @bind-Visible="_visivel"
+         HeaderText="@Titulo"
+         Width="1100px"
+         MaxWidth="96vw"
+         MaxHeight="92vh"
+         Scrollable="true"
+         AllowDrag="true"
+         CloseOnOutsideClick="false"
+         ShowFooter="true">
+
+    <BodyContentTemplate Context="corpo">
+        <AlertaErros Erros="_erros" />
+
+        @* ---------- Dados gerais ---------- *@
+        <h3 class="cartao-titulo">Dados da cotação</h3>
+        <DxFormLayout CaptionPosition="CaptionPosition.Vertical" ReadOnly="SomenteLeitura">
+            <DxFormLayoutItem Caption="Número" ColSpanMd="2">
+                <DxTextBox Text="@_modelo.NumeroFormatado" ReadOnly="true" />
+            </DxFormLayoutItem>
+            <DxFormLayoutItem Caption="Descrição *" ColSpanMd="6">
+                <DxTextBox @bind-Text="_modelo.DsCotacao" NullText="Ex.: Materiais de manutenção" />
+            </DxFormLayoutItem>
+            <DxFormLayoutItem Caption="Comprador" ColSpanMd="4">
+                <DxTextBox @bind-Text="_modelo.NmComprador" NullText="Nome do comprador responsável" />
+            </DxFormLayoutItem>
+
+            <DxFormLayoutItem Caption="Abertura *" ColSpanMd="3">
+                <DxDateEdit @bind-Date="_modelo.DtAbertura" TimeSectionVisible="true" DisplayFormat="dd/MM/yyyy HH:mm" />
+            </DxFormLayoutItem>
+            <DxFormLayoutItem Caption="Encerramento (prazo limite) *" ColSpanMd="3">
+                <DxDateEdit @bind-Date="_modelo.DtEncerramento" TimeSectionVisible="true" DisplayFormat="dd/MM/yyyy HH:mm" />
+            </DxFormLayoutItem>
+            <DxFormLayoutItem Caption="Situação" ColSpanMd="6">
+                @if (_modelo.EhNova)
+                {
+                    <span class="etiqueta etiqueta-pendente">Será enviada ao salvar</span>
+                }
+                else
+                {
+                    <EtiquetaSituacao Situacao="_modelo.CdSituacao" />
+                }
+            </DxFormLayoutItem>
+
+            <DxFormLayoutItem Caption="Observação" ColSpanMd="12">
+                <DxMemo @bind-Text="_modelo.DsObservacao" Rows="2" NullText="Informações adicionais para os fornecedores" />
+            </DxFormLayoutItem>
+        </DxFormLayout>
+
+        <div class="janela-secao">
+            <DxTabs @bind-ActiveTabIndex="_abaAtiva">
+
+                @* ---------- Aba de itens ---------- *@
+                <DxTabPage Text="@($"Itens ({_modelo.Itens.Count})")">
+                    <div class="janela-secao">
+                        @if (!SomenteLeitura)
+                        {
+                            <div class="painel-inclusao">
+                                <AlertaErros Erros="_errosItem" />
+                                <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
+                                    <DxFormLayoutItem Caption="Produto *" ColSpanMd="5">
+                                        <DxComboBox Data="_produtos"
+                                                    TextFieldName="@nameof(ProdutoOpcao.Texto)"
+                                                    ValueFieldName="@nameof(ProdutoOpcao.IdProduto)"
+                                                    Value="_itemIdProduto"
+                                                    ValueChanged="(int? id) => AoSelecionarProduto(id)"
+                                                    SearchMode="ListSearchMode.AutoSearch"
+                                                    SearchFilterCondition="ListSearchFilterCondition.Contains"
+                                                    NullText="Digite para pesquisar" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem Caption="Unidade *" ColSpanMd="2">
+                                        <DxComboBox Data="_unidades"
+                                                    TextFieldName="@nameof(UnidadeOpcao.Texto)"
+                                                    ValueFieldName="@nameof(UnidadeOpcao.IdUnidadeMedida)"
+                                                    @bind-Value="_itemIdUnidade" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem Caption="Quantidade *" ColSpanMd="2">
+                                        <DxSpinEdit @bind-Value="_itemQuantidade" MinValue="0m" DisplayFormat="N3" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem Caption="Valor previsto (R$)" ColSpanMd="3">
+                                        <DxSpinEdit @bind-Value="_itemValorPrevisto" MinValue="0m" DisplayFormat="N4" NullText="Opcional" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem Caption="Aplicação" ColSpanMd="5">
+                                        <DxTextBox @bind-Text="_itemAplicacao" NullText="Ex.: Consumo, Manutenção" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="7">
+                                        <div class="barra-ferramentas" style="justify-content: flex-end; margin: 1.4rem 0 0;">
+                                            @if (_itemEmEdicao is not null)
+                                            {
+                                                <DxButton Text="Cancelar edição"
+                                                          RenderStyle="ButtonRenderStyle.Secondary"
+                                                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                                          Click="LimparItem" />
+                                            }
+                                            <DxButton Text="@(_itemEmEdicao is null ? "Adicionar item" : "Atualizar item")"
+                                                      IconCssClass="icone icone-adicionar"
+                                                      RenderStyle="ButtonRenderStyle.Primary"
+                                                      Click="SalvarItem" />
+                                        </div>
+                                    </DxFormLayoutItem>
+                                </DxFormLayout>
+                            </div>
+                        }
+
+                        <DxGrid Data="_modelo.Itens" PageSize="5" HighlightRowOnHover="true">
+                            <Columns>
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.NrSequencia)" Caption="Sq." Width="60px"
+                                                  TextAlignment="GridTextAlignment.Center" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.Produto)" Caption="Produto" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.SgUnidade)" Caption="Unid." Width="70px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.QtSolicitada)" Caption="Quantidade"
+                                                  DisplayFormat="N3" Width="110px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.VlPrevisto)" Caption="Vl. previsto"
+                                                  DisplayFormat="C4" Width="130px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.DsAplicacao)" Caption="Aplicação" Width="140px" />
+                                @if (!SomenteLeitura)
+                                {
+                                    <DxGridCommandColumn Caption="Ações" Width="90px"
+                                                         NewButtonVisible="false" EditButtonVisible="false" DeleteButtonVisible="false">
+                                        <HeaderTemplate>Ações</HeaderTemplate>
+                                        <CellDisplayTemplate>
+                                            @{ var item = (CotacaoItemModelo)context.DataItem; }
+                                            <div class="grid-acoes">
+                                                <DxButton title="Editar item"
+                                                          IconCssClass="icone icone-editar"
+                                                          RenderStyle="ButtonRenderStyle.Secondary"
+                                                          RenderStyleMode="ButtonRenderStyleMode.Text"
+                                                          SizeMode="SizeMode.Small"
+                                                          Click="() => EditarItem(item)" />
+                                                <DxButton title="Remover item"
+                                                          IconCssClass="icone icone-excluir"
+                                                          RenderStyle="ButtonRenderStyle.Danger"
+                                                          RenderStyleMode="ButtonRenderStyleMode.Text"
+                                                          SizeMode="SizeMode.Small"
+                                                          Click="() => RemoverItem(item)" />
+                                            </div>
+                                        </CellDisplayTemplate>
+                                    </DxGridCommandColumn>
+                                }
+                            </Columns>
+                            <EmptyDataAreaTemplate>
+                                <div style="padding: 1rem; text-align: center;">Nenhum item adicionado.</div>
+                            </EmptyDataAreaTemplate>
+                        </DxGrid>
+                    </div>
+                </DxTabPage>
+
+                @* ---------- Aba de fornecedores ---------- *@
+                <DxTabPage Text="@($"Fornecedores ({_modelo.Fornecedores.Count})")">
+                    <div class="janela-secao">
+                        @if (!SomenteLeitura)
+                        {
+                            <div class="painel-inclusao">
+                                <AlertaErros Erros="_errosFornecedor" />
+                                <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
+                                    <DxFormLayoutItem Caption="Fornecedor" ColSpanMd="9">
+                                        <DxComboBox Data="_fornecedores"
+                                                    TextFieldName="@nameof(FornecedorOpcao.Texto)"
+                                                    ValueFieldName="@nameof(FornecedorOpcao.IdFornecedor)"
+                                                    @bind-Value="_idFornecedorSelecionado"
+                                                    SearchMode="ListSearchMode.AutoSearch"
+                                                    SearchFilterCondition="ListSearchFilterCondition.Contains"
+                                                    NullText="Digite para pesquisar" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="3">
+                                        <div class="barra-ferramentas" style="justify-content: flex-end; margin: 1.4rem 0 0;">
+                                            <DxButton Text="Adicionar fornecedor"
+                                                      IconCssClass="icone icone-adicionar"
+                                                      RenderStyle="ButtonRenderStyle.Primary"
+                                                      Click="AdicionarFornecedor" />
+                                        </div>
+                                    </DxFormLayoutItem>
+                                </DxFormLayout>
+                            </div>
+                        }
+
+                        @if (_modo == ModoJanela.Visualizar)
+                        {
+                            <div class="alerta alerta-info">
+                                Use <b>Representar</b> para acessar o portal como o fornecedor e responder a cotação.
+                            </div>
+                        }
+
+                        <DxGrid Data="_modelo.Fornecedores" PageSize="5" HighlightRowOnHover="true">
+                            <Columns>
+                                <DxGridDataColumn FieldName="@nameof(CotacaoFornecedorModelo.NmRazaoSocial)" Caption="Fornecedor" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoFornecedorModelo.NrCnpj)" Caption="CNPJ" Width="160px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoFornecedorModelo.DsEmail)" Caption="E-mail" Width="220px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoFornecedorModelo.QtItensRespondidos)" Caption="Itens ofertados"
+                                                  Width="120px" TextAlignment="GridTextAlignment.Center">
+                                    <CellDisplayTemplate>
+                                        @(((CotacaoFornecedorModelo)context.DataItem).QtItensRespondidos) de @_modelo.Itens.Count
+                                    </CellDisplayTemplate>
+                                </DxGridDataColumn>
+                                <DxGridDataColumn FieldName="@nameof(CotacaoFornecedorModelo.CdSituacaoParticipacao)" Caption="Situação" Width="160px">
+                                    <CellDisplayTemplate>
+                                        <EtiquetaSituacao Situacao="((CotacaoFornecedorModelo)context.DataItem).CdSituacaoParticipacao" />
+                                    </CellDisplayTemplate>
+                                </DxGridDataColumn>
+                                <DxGridCommandColumn Caption="Ações" Width="140px"
+                                                     NewButtonVisible="false" EditButtonVisible="false" DeleteButtonVisible="false">
+                                    <HeaderTemplate>Ações</HeaderTemplate>
+                                    <CellDisplayTemplate>
+                                        @{ var fornecedor = (CotacaoFornecedorModelo)context.DataItem; }
+                                        <div class="grid-acoes">
+                                            @if (_modo == ModoJanela.Visualizar && fornecedor.IdCotacaoFornecedor.HasValue)
+                                            {
+                                                <DxButton Text="Representar"
+                                                          title="Acessar o portal como este fornecedor"
+                                                          IconCssClass="icone icone-representar"
+                                                          RenderStyle="ButtonRenderStyle.Primary"
+                                                          SizeMode="SizeMode.Small"
+                                                          Click="() => Representar(fornecedor)" />
+                                            }
+                                            else if (!SomenteLeitura)
+                                            {
+                                                <DxButton title="Remover fornecedor"
+                                                          IconCssClass="icone icone-excluir"
+                                                          RenderStyle="ButtonRenderStyle.Danger"
+                                                          RenderStyleMode="ButtonRenderStyleMode.Text"
+                                                          SizeMode="SizeMode.Small"
+                                                          Click="() => RemoverFornecedor(fornecedor)" />
+                                            }
+                                        </div>
+                                    </CellDisplayTemplate>
+                                </DxGridCommandColumn>
+                            </Columns>
+                            <EmptyDataAreaTemplate>
+                                <div style="padding: 1rem; text-align: center;">Nenhum fornecedor adicionado.</div>
+                            </EmptyDataAreaTemplate>
+                        </DxGrid>
+                    </div>
+                </DxTabPage>
+            </DxTabs>
+        </div>
+    </BodyContentTemplate>
+
+    <FooterContentTemplate Context="rodape">
+        <div class="rodape-janela">
+            @if (_modo == ModoJanela.Visualizar)
+            {
+                <DxButton Text="Editar"
+                          IconCssClass="icone icone-editar"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          Click="PassarParaEdicao" />
+                <DxButton Text="Fechar"
+                          IconCssClass="icone icone-fechar"
+                          RenderStyle="ButtonRenderStyle.Secondary"
+                          Click="Fechar" />
+            }
+            else
+            {
+                <DxButton Text="Cancelar"
+                          RenderStyle="ButtonRenderStyle.Secondary"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          Click="Fechar" />
+                <DxButton Text="@(_modo == ModoJanela.Novo ? "Salvar e enviar" : "Salvar")"
+                          IconCssClass="@(_modo == ModoJanela.Novo ? "icone icone-enviar" : "icone icone-salvar")"
+                          RenderStyle="ButtonRenderStyle.Primary"
+                          Enabled="!_salvando"
+                          Click="SalvarAsync" />
+            }
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

@@ -1,0 +1,421 @@
+/* =====================================================================
+   Estilos do Portal de Compras
+   Cor principal: verde petroleo (a mesma usada no tema Fluent do DevExpress)
+   ===================================================================== */
+
+:root {
+    --cor-primaria: #0f766e;
+    --cor-primaria-escura: #115e59;
+    --cor-primaria-suave: #e6f4f2;
+    --cor-fundo: #f2f5f4;
+    --cor-borda: #d8e1df;
+    --cor-texto: #1f2a2e;
+    --cor-texto-suave: #5b6b70;
+    --raio: 8px;
+}
+
+html, body {
+    margin: 0;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+}
+
+/* ---------- Estrutura geral ---------- */
+
+.portal-cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 56px;
+    padding: 0 1.5rem;
+    background: linear-gradient(90deg, var(--cor-primaria-escura), var(--cor-primaria));
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+}
+
+.portal-marca {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+.portal-marca small {
+    font-weight: 400;
+    opacity: .8;
+    font-size: .8rem;
+}
+
+.portal-usuario {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    text-align: right;
+}
+
+.portal-usuario-texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.portal-usuario-texto span {
+    font-size: .75rem;
+    opacity: .85;
+}
+
+.portal-usuario-texto strong {
+    font-size: .95rem;
+}
+
+.portal-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, .18);
+}
+
+.portal-representando {
+    background: #f59e0b;
+    color: #1f2a2e;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: .2rem .5rem;
+    border-radius: 999px;
+}
+
+.portal-conteudo {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 2rem;
+}
+
+/* ---------- Titulos e cartoes ---------- */
+
+.pagina-titulo {
+    margin-bottom: 1rem;
+}
+
+.pagina-titulo h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--cor-primaria-escura);
+}
+
+.pagina-titulo p {
+    margin: .2rem 0 0;
+    color: var(--cor-texto-suave);
+}
+
+.cartao {
+    background: #fff;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.cartao-titulo {
+    margin: 0 0 .75rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--cor-primaria-suave);
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--cor-primaria-escura);
+}
+
+.barra-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .75rem;
+}
+
+.barra-ferramentas .espacador {
+    flex: 1;
+}
+
+.filtros-acoes {
+    display: flex;
+    gap: .5rem;
+    align-items: flex-end;
+    height: 100%;
+}
+
+/* ---------- Grid ---------- */
+
+.grid-acoes {
+    display: flex;
+    justify-content: center;
+    gap: .25rem;
+}
+
+.grid-numero {
+    font-weight: 600;
+    color: var(--cor-primaria-escura);
+}
+
+/* ---------- Etiquetas de situacao ---------- */
+
+.etiqueta {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.etiqueta-andamento { background: #dbeafe; color: #1e40af; }
+.etiqueta-analise   { background: #fef3c7; color: #92400e; }
+.etiqueta-sucesso   { background: #dcfce7; color: #166534; }
+.etiqueta-pendente  { background: #eef2f3; color: #475569; }
+.etiqueta-perigo    { background: #fee2e2; color: #991b1b; }
+
+/* ---------- Alertas ---------- */
+
+.alerta {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    padding: .75rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: var(--raio);
+    border: 1px solid;
+    font-weight: 500;
+}
+
+.alerta ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.alerta-aviso   { background: #fffbeb; border-color: #fcd34d; color: #854d0e; }
+.alerta-erro    { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+.alerta-sucesso { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.alerta-info    { background: var(--cor-primaria-suave); border-color: #99d5cd; color: var(--cor-primaria-escura); }
+
+/* ---------- Janela de cotacao ---------- */
+
+.janela-secao {
+    margin-top: 1rem;
+}
+
+.painel-inclusao {
+    padding: .75rem;
+    margin-bottom: .75rem;
+    background: var(--cor-primaria-suave);
+    border-radius: var(--raio);
+}
+
+.rodape-janela {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    width: 100%;
+}
+
+/* ---------- Tela de resposta do fornecedor ---------- */
+
+.resposta-janela {
+    background: #fff;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    overflow: hidden;
+}
+
+.resposta-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1rem;
+    background: var(--cor-primaria);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.resposta-cabecalho button {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    cursor: pointer;
+}
+
+.resposta-informacoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: .5rem 1.5rem;
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--cor-borda);
+    font-size: .85rem;
+}
+
+.resposta-informacoes > div {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    white-space: nowrap;
+}
+
+.resposta-informacoes strong {
+    color: var(--cor-texto-suave);
+    font-weight: 600;
+}
+
+.resposta-corpo {
+    padding: 1rem;
+}
+
+.botao-ia-grupo {
+    display: inline-flex;
+    align-items: center;
+    gap: .15rem;
+}
+
+.ajuda-texto {
+    max-width: 360px;
+    line-height: 1.45;
+}
+
+.lista-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .4rem .6rem;
+    margin-bottom: .6rem;
+    background: var(--cor-primaria-suave);
+    border-radius: 6px;
+    font-size: .85rem;
+}
+
+.item-cartao {
+    border: 1px solid var(--cor-borda);
+    border-left: 4px solid var(--cor-primaria);
+    border-radius: 6px;
+    margin-bottom: .6rem;
+    background: #fff;
+}
+
+.item-cartao.item-respondido { border-left-color: #16a34a; }
+.item-cartao.item-declinado  { border-left-color: #dc2626; background: #fffafa; }
+
+.item-titulo {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem .75rem;
+    font-weight: 600;
+    color: var(--cor-primaria-escura);
+}
+
+.item-numero {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    background: var(--cor-primaria);
+    color: #fff;
+    font-size: .8rem;
+}
+
+.item-titulo .etiqueta {
+    margin-left: auto;
+}
+
+.item-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding: 0 .75rem .25rem 3rem;
+    font-size: .85rem;
+    color: var(--cor-texto-suave);
+}
+
+.item-resumo b {
+    color: var(--cor-texto);
+}
+
+.item-acoes {
+    display: flex;
+    gap: .5rem;
+    padding: .5rem .75rem .75rem 3rem;
+}
+
+/* ---------- Janela de resposta (lote) ---------- */
+
+.resposta-item-bloco {
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    margin-bottom: .75rem;
+}
+
+.resposta-item-bloco .item-titulo {
+    background: #f7faf9;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.resposta-item-bloco .item-detalhe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding: .5rem .75rem 0;
+    font-size: .8rem;
+    color: var(--cor-texto-suave);
+}
+
+.resposta-item-bloco .item-formulario {
+    padding: .25rem .75rem .75rem;
+}
+
+.valor-total {
+    font-weight: 700;
+    color: var(--cor-primaria-escura);
+    padding-top: .45rem;
+    display: inline-block;
+}
+
+.painel-padroes {
+    padding: .75rem;
+    margin-bottom: .75rem;
+    border: 1px dashed #99d5cd;
+    border-radius: var(--raio);
+    background: #f7fcfb;
+}
+
+/* ---------- Pagina de erro / reconexao do Blazor ---------- */
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: .6rem 1.25rem .7rem;
+    background: #fffbeb;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, .2);
+}
+
+#blazor-error-ui .dismiss {
+    position: absolute;
+    right: .75rem;
+    top: .5rem;
+    cursor: pointer;
+}

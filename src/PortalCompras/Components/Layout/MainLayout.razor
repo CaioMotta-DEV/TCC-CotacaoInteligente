@@ -1,0 +1,81 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject SessaoPortal Sessao
+@inject CadastroServico CadastroServico
+@inject NavigationManager Navegacao
+
+<header class="portal-cabecalho">
+    <div class="portal-marca">
+        <span class="icone icone-grande icone-carrinho"></span>
+        <span>Portal de Compras <small>| Cotações</small></span>
+    </div>
+
+    <div class="portal-usuario">
+        @if (Sessao.EstaRepresentando)
+        {
+            <span class="portal-representando">Representando</span>
+            <div class="portal-usuario-texto">
+                <span>Fornecedor</span>
+                <strong>@Sessao.NomeFornecedorRepresentado</strong>
+            </div>
+            <div class="portal-avatar"><span class="icone icone-fornecedor"></span></div>
+            <DxButton Text="Voltar para a empresa"
+                      IconCssClass="icone icone-voltar"
+                      RenderStyle="ButtonRenderStyle.Light"
+                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                      Click="VoltarParaEmpresa" />
+        }
+        else
+        {
+            <div class="portal-usuario-texto">
+                <span>Empresa</span>
+                <strong>@Sessao.NomeEmpresa</strong>
+            </div>
+            <div class="portal-avatar"><span class="icone icone-empresa"></span></div>
+        }
+    </div>
+</header>
+
+<main class="portal-conteudo">
+    @Body
+</main>
+
+<DxToastProvider HorizontalAlignment="HorizontalAlignment.Right"
+                 VerticalAlignment="VerticalEdge.Top"
+                 DisplayTime="TimeSpan.FromSeconds(4)"
+                 MaxToastCount="4" />
+<DxDialogProvider />
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocorreu um erro inesperado.
+    <a href="." class="reload">Recarregar</a>
+    <span class="dismiss">✕</span>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Sessao.SessaoAlterada += AtualizarCabecalho;
+
+        try
+        {
+            var empresa = await CadastroServico.ObterEmpresaAsync(Sessao.IdEmpresa);
+            Sessao.DefinirNomeEmpresa(empresa?.NmRazaoSocial ?? "Empresa não encontrada");
+        }
+        catch
+        {
+            // O erro de conexao e exibido pela propria pagina; o cabecalho apenas sinaliza
+            Sessao.DefinirNomeEmpresa("Sem conexão com o banco");
+        }
+    }
+
+    private void VoltarParaEmpresa()
+    {
+        Sessao.EncerrarRepresentacao();
+        Navegacao.NavigateTo("/");
+    }
+
+    private void AtualizarCabecalho() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Sessao.SessaoAlterada -= AtualizarCabecalho;
+}

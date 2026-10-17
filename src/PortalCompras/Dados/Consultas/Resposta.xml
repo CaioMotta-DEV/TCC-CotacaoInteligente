@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modulo: Resposta
+  Consultas da tela de resposta da cotacao (visao do fornecedor).
+-->
+<consultas>
+
+  <!-- Cabecalho da tela: dados da cotacao, da empresa e do fornecedor participante -->
+  <consulta nome="ObterParticipacao">
+    <![CDATA[
+      SELECT cf.id_cotacao_fornecedor     AS "IdCotacaoFornecedor",
+             cf.id_cotacao                AS "IdCotacao",
+             cf.id_fornecedor             AS "IdFornecedor",
+             f.nm_razao_social            AS "NmFornecedor",
+             cf.cd_situacao_participacao  AS "CdSituacaoParticipacao",
+             c.nr_cotacao                 AS "NrCotacao",
+             c.nr_ano                     AS "NrAno",
+             c.ds_cotacao                 AS "DsCotacao",
+             c.nm_comprador               AS "NmComprador",
+             c.ds_observacao              AS "DsObservacao",
+             c.dt_abertura                AS "DtAbertura",
+             c.dt_encerramento            AS "DtEncerramento",
+             c.cd_situacao                AS "CdSituacao",
+             e.nm_razao_social            AS "NmEmpresa"
+        FROM tb_cotacao_fornecedor cf
+        JOIN tb_cotacao    c ON c.id_cotacao    = cf.id_cotacao
+        JOIN tb_empresa    e ON e.id_empresa    = c.id_empresa
+        JOIN tb_fornecedor f ON f.id_fornecedor = cf.id_fornecedor
+       WHERE cf.id_cotacao_fornecedor = @id_cotacao_fornecedor
+    ]]>
+  </consulta>
+
+  <!-- Todos os itens da cotacao com a resposta do fornecedor (quando existir) -->
+  <consulta nome="ListarItensResposta">
+    <![CDATA[
+      SELECT i.id_cotacao_item        AS "IdCotacaoItem",
+             i.nr_sequencia           AS "NrSequencia",
+             p.nr_codigo_interno      AS "NrCodigoInterno",
+             p.ds_produto             AS "DsProduto",
+             p.nr_ncm                 AS "NrNcm",
+             u.sg_unidade             AS "SgUnidade",
+             i.qt_solicitada          AS "QtSolicitada",
+             i.ds_aplicacao           AS "DsAplicacao",
+             r.id_cotacao_resposta    AS "IdCotacaoResposta",
+             r.vl_unitario            AS "VlUnitario",
+             r.ds_marca               AS "DsMarca",
+             r.ds_modelo              AS "DsModelo",
+             r.qt_prazo_entrega       AS "QtPrazoEntrega",
+             r.id_condicao_pagamento  AS "IdCondicaoPagamento",
+             r.vl_frete               AS "VlFrete",
+             r.pc_icms                AS "PcIcms",
+             r.pc_ipi                 AS "PcIpi",
+             r.ds_observacao          AS "DsObservacao",
+             r.fl_declinado           AS "FlDeclinado"
+        FROM tb_cotacao_fornecedor cf
+        JOIN tb_cotacao_item   i ON i.id_cotacao        = cf.id_cotacao
+        JOIN tb_produto        p ON p.id_produto        = i.id_produto
+        JOIN tb_unidade_medida u ON u.id_unidade_medida = i.id_unidade_medida
+        LEFT JOIN tb_cotacao_resposta r
+               ON r.id_cotacao_fornecedor = cf.id_cotacao_fornecedor
+              AND r.id_cotacao_item       = i.id_cotacao_item
+       WHERE cf.id_cotacao_fornecedor = @id_cotacao_fornecedor
+       ORDER BY i.nr_sequencia
+    ]]>
+  </consulta>
+
+</consultas>
