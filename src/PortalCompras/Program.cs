@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using PortalCompras.Components;
 using PortalCompras.Dados;
 using PortalCompras.Dados.Consultas;
+using PortalCompras.Enums;
 using PortalCompras.Servicos;
+using PortalCompras.Servicos.PreenchimentoInteligente;
 using PortalCompras.Utilitarios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +37,12 @@ builder.Services.AddScoped<CadastroServico>();
 builder.Services.AddScoped<SituacaoServico>();
 builder.Services.AddScoped<CotacaoServico>();
 builder.Services.AddScoped<RespostaServico>();
+builder.Services.AddScoped<AnexoServico>();
+
+// Preenchimento inteligente: configuracao da IA (appsettings) e cliente HTTP da API
+builder.Services.Configure<ConfiguracaoIa>(builder.Configuration.GetSection("PreenchimentoInteligente"));
+builder.Services.AddHttpClient<ClienteIa>();
+builder.Services.AddScoped<PreenchimentoInteligenteServico>();
 
 var app = builder.Build();
 
@@ -53,5 +61,15 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+// Download dos anexos (item da cotacao ou proposta do fornecedor)
+app.MapGet("/anexos/{tipo}/{idAnexo:int}", async (TipoAnexo tipo, int idAnexo, AnexoServico anexoServico) =>
+{
+    var arquivo = await anexoServico.ObterArquivoAsync(tipo, idAnexo);
+
+    return arquivo is null
+        ? Results.NotFound()
+        : Results.File(arquivo.Value.Conteudo, arquivo.Value.TipoConteudo, arquivo.Value.Nome);
+});
 
 app.Run();

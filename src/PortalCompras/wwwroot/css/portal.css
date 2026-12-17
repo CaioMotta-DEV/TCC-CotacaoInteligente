@@ -399,6 +399,320 @@ html, body {
     background: #f7fcfb;
 }
 
+.rotulo-obrigatorio,
+.rotulo-obrigatorio label {
+    color: #b91c1c !important;
+    font-weight: 600;
+}
+
+.legenda-obrigatorio {
+    margin-bottom: .6rem;
+    font-size: .8rem;
+    color: var(--cor-texto-suave);
+}
+
+.texto-suave {
+    color: var(--cor-texto-suave);
+    font-size: .85rem;
+}
+
+/* ---------- Sugestoes de associacao ---------- */
+
+/* Alerta com acao: texto a esquerda e botao a direita */
+.alerta-conteudo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    width: 100%;
+}
+
+.sugestao-bloco {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .75rem;
+    margin-bottom: .6rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+}
+
+.sugestao-lado {
+    min-width: 0;
+}
+
+.sugestao-rotulo {
+    margin-bottom: .25rem;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--cor-texto-suave);
+}
+
+.sugestao-produto {
+    font-weight: 600;
+    color: var(--cor-primaria-escura);
+}
+
+.sugestao-bloco .item-titulo {
+    padding: 0;
+}
+
+.sugestao-bloco .item-detalhe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem 1.2rem;
+    margin-top: .25rem;
+    font-size: .8rem;
+    color: var(--cor-texto-suave);
+}
+
+.sugestao-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+@media (max-width: 880px) {
+    .sugestao-bloco {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Campos da proposta (esquerda) e impostos (direita) */
+.resposta-item-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 480px;
+    gap: 1rem;
+    padding: .5rem .75rem .75rem;
+}
+
+@media (max-width: 1100px) {
+    .resposta-item-grade {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.item-links {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: .4rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+}
+
+.link-anexo {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cor-primaria);
+    font-size: .85rem;
+    cursor: pointer;
+}
+
+.link-anexo:hover {
+    text-decoration: underline;
+}
+
+.link-anexo-direita {
+    margin-left: auto;
+}
+
+/* Editor + botao ">>" de replicar */
+.campo-replicar {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    width: 100%;
+}
+
+.campo-replicar > :first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.botao-replicar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+.botao-replicar:hover {
+    background: var(--cor-primaria-suave);
+}
+
+.tabela-impostos,
+.tabela-entrega,
+.tabela-anexos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .85rem;
+}
+
+.tabela-impostos th,
+.tabela-entrega th,
+.tabela-anexos th {
+    padding: .35rem .4rem;
+    background: #f7faf9;
+    border-bottom: 1px solid var(--cor-borda);
+    text-align: left;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+}
+
+.tabela-impostos td,
+.tabela-entrega td,
+.tabela-anexos td {
+    padding: .3rem .4rem;
+    border-bottom: 1px solid #eef2f1;
+    vertical-align: middle;
+}
+
+.tabela-impostos {
+    border: 1px solid var(--cor-borda);
+}
+
+.tabela-impostos .coluna-st { width: 88px; }
+.tabela-impostos .coluna-percentual { width: 84px; }
+.tabela-impostos .coluna-modo { width: 132px; }
+
+.tabela-impostos td {
+    white-space: nowrap;
+}
+
+.tabela-entrega {
+    margin: 0 .75rem .75rem;
+    width: calc(100% - 1.5rem);
+    border: 1px solid var(--cor-borda);
+}
+
+.resumo-valores {
+    margin-top: .6rem;
+    padding: .5rem .6rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: 6px;
+    font-size: .85rem;
+}
+
+.resumo-valores > div {
+    display: flex;
+    justify-content: space-between;
+    padding: .1rem 0;
+    color: var(--cor-texto-suave);
+}
+
+.resumo-valores b {
+    color: var(--cor-texto);
+}
+
+.resumo-valores .resumo-total {
+    margin-top: .25rem;
+    padding-top: .3rem;
+    border-top: 1px solid var(--cor-borda);
+    color: var(--cor-primaria-escura);
+    font-weight: 700;
+}
+
+.resumo-valores .resumo-total b {
+    color: var(--cor-primaria-escura);
+}
+
+/* ---------- Selecao de arquivos (anexos e preenchimento inteligente) ---------- */
+
+.janela-texto {
+    margin: 0 0 .75rem;
+    line-height: 1.45;
+}
+
+.area-arquivo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1.5rem 1.25rem;
+    margin-bottom: .75rem;
+    border: 2px dashed #99d5cd;
+    border-radius: var(--raio);
+    background: #f7fcfb;
+    color: var(--cor-primaria-escura);
+}
+
+.area-arquivo:hover {
+    background: var(--cor-primaria-suave);
+}
+
+.area-arquivo input[type=file] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.area-arquivo > div {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+}
+
+.area-arquivo small {
+    color: var(--cor-texto-suave);
+}
+
+.area-arquivo-compacta {
+    padding: .9rem 1rem;
+}
+
+.arquivo-selecionado {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    margin-bottom: .75rem;
+    border: 1px solid var(--cor-borda);
+    border-left: 4px solid var(--cor-primaria);
+    border-radius: 6px;
+    color: var(--cor-primaria-escura);
+}
+
+.arquivo-selecionado-dados {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+    word-break: break-all;
+}
+
+.arquivo-selecionado-dados small {
+    color: var(--cor-texto-suave);
+}
+
+.tabela-anexos a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: var(--cor-primaria);
+    text-decoration: none;
+    word-break: break-all;
+}
+
 /* ---------- Pagina de erro / reconexao do Blazor ---------- */
 
 #blazor-error-ui {

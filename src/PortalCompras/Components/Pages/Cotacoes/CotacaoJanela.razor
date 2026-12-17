@@ -114,6 +114,23 @@
                                 <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.VlPrevisto)" Caption="Vl. previsto"
                                                   DisplayFormat="C4" Width="130px" />
                                 <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.DsAplicacao)" Caption="Aplicação" Width="140px" />
+                                <DxGridDataColumn FieldName="@nameof(CotacaoItemModelo.QtAnexos)" Caption="Anexos" Width="85px"
+                                                  TextAlignment="GridTextAlignment.Center">
+                                    <CellDisplayTemplate>
+                                        @{ var itemAnexo = (CotacaoItemModelo)context.DataItem; }
+                                        @if (itemAnexo.IdCotacaoItem.HasValue)
+                                        {
+                                            <button type="button" class="link-anexo" title="Anexos do item"
+                                                    @onclick="() => AbrirAnexosAsync(itemAnexo)">
+                                                <span class="icone icone-anexo"></span> @itemAnexo.QtAnexos
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="texto-suave" title="@Mensagens.AnexoSalveCotacao">-</span>
+                                        }
+                                    </CellDisplayTemplate>
+                                </DxGridDataColumn>
                                 @if (!SomenteLeitura)
                                 {
                                     <DxGridCommandColumn Caption="Ações" Width="90px"
@@ -265,3 +282,5 @@
         </div>
     </FooterContentTemplate>
 </DxPopup>
+
+<AnexosJanela @ref="_janelaAnexos" Alterado="AoAlterarAnexos" />

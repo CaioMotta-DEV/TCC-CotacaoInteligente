@@ -1,0 +1,79 @@
+@* Janela de anexos: do item da cotacao (empresa) ou da proposta do fornecedor para o item *@
+
+<DxPopup @bind-Visible="_visivel"
+         HeaderText="@_titulo"
+         Width="640px"
+         MaxWidth="96vw"
+         AllowDrag="true"
+         CloseOnOutsideClick="false"
+         ShowFooter="true">
+
+    <BodyContentTemplate Context="corpo">
+        <AlertaErros Erros="_erros" />
+
+        @if (!_somenteLeitura)
+        {
+            <div class="area-arquivo area-arquivo-compacta">
+                <InputFile OnChange="IncluirAsync" multiple disabled="@_enviando" />
+                <span class="icone icone-grande icone-anexo"></span>
+                <div>
+                    <strong>@(_enviando ? "Enviando..." : "Clique ou arraste arquivos para anexar")</strong>
+                    <small>@string.Join(", ", AnexoServico.ExtensoesPermitidas) | até @(AnexoServico.TamanhoMaximoBytes / (1024 * 1024)) MB por arquivo</small>
+                </div>
+            </div>
+        }
+
+        @if (_anexos.Count == 0)
+        {
+            <div class="alerta alerta-info">Nenhum arquivo anexado.</div>
+        }
+        else
+        {
+            <table class="tabela-anexos">
+                <thead>
+                    <tr>
+                        <th>Arquivo</th>
+                        <th style="width: 90px;">Tamanho</th>
+                        <th style="width: 130px;">Enviado em</th>
+                        <th style="width: 80px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var anexo in _anexos)
+                    {
+                        <tr>
+                            <td>
+                                <a href="@($"/anexos/{_tipo}/{anexo.IdAnexo}")" target="_blank" title="Baixar">
+                                    <span class="icone icone-baixar"></span> @anexo.NmArquivo
+                                </a>
+                            </td>
+                            <td>@anexo.Tamanho</td>
+                            <td>@anexo.DtCadastro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="grid-acoes">
+                                @if (!_somenteLeitura)
+                                {
+                                    <DxButton title="Remover anexo"
+                                              IconCssClass="icone icone-excluir"
+                                              RenderStyle="ButtonRenderStyle.Danger"
+                                              RenderStyleMode="ButtonRenderStyleMode.Text"
+                                              SizeMode="SizeMode.Small"
+                                              Click="() => ExcluirAsync(anexo)" />
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </BodyContentTemplate>
+
+    <FooterContentTemplate Context="rodape">
+        <div class="rodape-janela">
+            <DxButton Text="Fechar"
+                      IconCssClass="icone icone-fechar"
+                      RenderStyle="ButtonRenderStyle.Secondary"
+                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                      Click="Fechar" />
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

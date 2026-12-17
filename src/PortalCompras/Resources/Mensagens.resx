@@ -102,8 +102,150 @@
   <data name="NaoParticipacaoRegistrada" xml:space="preserve">
     <value>Não participação registrada na cotação {0}.</value>
   </data>
+  <data name="CamposObrigatoriosItem" xml:space="preserve">
+    <value>Item {0}: informe {1}.</value>
+  </data>
+  <data name="NcmInvalido" xml:space="preserve">
+    <value>Item {0}: o NCM deve ter 8 dígitos (ex.: 8471.60.59).</value>
+  </data>
+  <data name="DescontoPercentualInvalido" xml:space="preserve">
+    <value>Item {0}: o desconto percentual não pode passar de 100%.</value>
+  </data>
+  <data name="DescontoMaiorQueTotal" xml:space="preserve">
+    <value>Item {0}: o desconto não pode ser maior que o valor do item.</value>
+  </data>
+  <data name="ModoImpostoObrigatorio" xml:space="preserve">
+    <value>Item {0}: informe o modo (incluso, não incluso ou isento) de {1}.</value>
+  </data>
   <data name="AjudaPreenchimentoInteligente" xml:space="preserve">
-    <value>Anexe o orçamento que você já emitiu no seu ERP, sistema comercial ou planilha (PDF, Excel, Word ou imagem). A inteligência artificial interpreta o documento, relaciona os produtos ofertados aos itens desta cotação e preenche automaticamente preços, marcas, prazos, impostos e condições. Antes de enviar, você revisa e ajusta cada item.</value>
+    <value>Anexe o orçamento que você já emitiu no seu ERP, sistema comercial ou planilha (PDF ou Excel). A inteligência artificial interpreta o documento, relaciona os produtos ofertados aos itens desta cotação e preenche automaticamente preços, marcas, prazos, impostos e condições. Antes de enviar, você revisa e ajusta cada item.</value>
+  </data>
+
+  <!-- Preenchimento inteligente -->
+  <data name="OrcamentoTipoInvalido" xml:space="preserve">
+    <value>O arquivo "{0}" não é um PDF nem uma planilha Excel (.pdf ou .xlsx).</value>
+  </data>
+  <data name="OrcamentoXlsNaoSuportado" xml:space="preserve">
+    <value>O arquivo "{0}" está no formato antigo do Excel (.xls). Abra a planilha no Excel, salve como "Pasta de Trabalho do Excel (.xlsx)" e anexe de novo.</value>
+  </data>
+  <data name="OrcamentoMuitoGrande" xml:space="preserve">
+    <value>O arquivo "{0}" passa do limite de {1} MB.</value>
+  </data>
+  <data name="OrcamentoConteudoInvalido" xml:space="preserve">
+    <value>O conteúdo de "{0}" não corresponde a um arquivo {1} válido.</value>
+  </data>
+  <data name="OrcamentoSelecionado" xml:space="preserve">
+    <value>Orçamento "{0}" pronto para o preenchimento inteligente.</value>
+  </data>
+  <data name="OrcamentoFormatoNaoSuportado" xml:space="preserve">
+    <value>O preenchimento inteligente lê PDF (com texto ou digitalizado) e planilhas Excel (.xlsx).</value>
+  </data>
+  <data name="OrcamentoPlanilhaInvalida" xml:space="preserve">
+    <value>Não foi possível abrir a planilha "{0}". Confira se o arquivo não está corrompido ou protegido por senha.</value>
+  </data>
+  <data name="OrcamentoPlanilhaVazia" xml:space="preserve">
+    <value>A planilha "{0}" não tem nenhuma célula preenchida.</value>
+  </data>
+  <data name="OrcamentoDigitalizadoMuitasPaginas" xml:space="preserve">
+    <value>O PDF "{0}" é digitalizado (sem texto) e tem {1} páginas. Para PDF digitalizado, o limite é de {2} páginas: envie só as páginas com os itens e as condições do orçamento.</value>
+  </data>
+  <data name="ProcessandoOrcamento" xml:space="preserve">
+    <value>Lendo o orçamento e relacionando os itens. Isso pode levar alguns segundos...</value>
+  </data>
+  <data name="PreenchimentoConcluido" xml:space="preserve">
+    <value>Orçamento "{0}": {1} de {2} item(ns) preenchido(s). Revise os valores e os avisos antes de salvar.</value>
+  </data>
+  <data name="PreenchimentoDesempenho" xml:space="preserve">
+    <value>Processado em {0:N1} s | tokens: {1:N0} de entrada e {2:N0} de saída.</value>
+  </data>
+  <data name="PreenchimentoSugestoes" xml:space="preserve">
+    <value>{0} linha(ns) do orçamento não foram relacionadas e podem ser de itens que ficaram sem oferta.</value>
+  </data>
+
+  <!-- Preenchimento inteligente: chamada da IA -->
+  <data name="IaNaoConfigurada" xml:space="preserve">
+    <value>O preenchimento inteligente não está configurado. Informe o modelo e a chave da API na seção PreenchimentoInteligente do appsettings.</value>
+  </data>
+  <data name="IaErroChamada" xml:space="preserve">
+    <value>A IA retornou um erro (HTTP {0}): {1}</value>
+  </data>
+  <data name="IaTempoEsgotado" xml:space="preserve">
+    <value>A IA não respondeu em {0} segundos. Tente novamente.</value>
+  </data>
+  <data name="IaRecusou" xml:space="preserve">
+    <value>A IA recusou o processamento do orçamento: {0}</value>
+  </data>
+  <data name="IaRespostaIncompleta" xml:space="preserve">
+    <value>A resposta da IA foi interrompida antes do fim (limite de tokens do modelo).</value>
+  </data>
+  <data name="IaSemResposta" xml:space="preserve">
+    <value>A IA não devolveu nenhuma resposta: {0}</value>
+  </data>
+  <data name="IaRespostaInvalida" xml:space="preserve">
+    <value>A IA retornou uma resposta fora do formato esperado.</value>
+  </data>
+
+  <!-- Preenchimento inteligente: pendencias gerais -->
+  <data name="PendenciaItemSemOferta" xml:space="preserve">
+    <value>O item {0} da cotação ({1}) não aparece no orçamento.</value>
+  </data>
+  <data name="PendenciaItemNaoSolicitado" xml:space="preserve">
+    <value>O orçamento contém um item que não foi relacionado a nenhum item da cotação: "{0}".</value>
+  </data>
+  <data name="PendenciaItemRepetido" xml:space="preserve">
+    <value>Mais de um item do orçamento foi relacionado ao item {0}; foi usado o primeiro. Item ignorado: "{1}".</value>
+  </data>
+  <data name="PendenciaCondicaoNaoIdentificada" xml:space="preserve">
+    <value>Não foi possível identificar a condição de pagamento no portal (no orçamento: "{0}").</value>
+  </data>
+  <data name="PendenciaCondicaoAusente" xml:space="preserve">
+    <value>O orçamento não informa a condição de pagamento.</value>
+  </data>
+  <data name="PendenciaFreteInformado" xml:space="preserve">
+    <value>O orçamento informa frete de {0:C2}. O valor não foi distribuído entre os itens.</value>
+  </data>
+
+  <!-- Preenchimento inteligente: avisos por item -->
+  <data name="AvisoCorrespondenciaEquivalente" xml:space="preserve">
+    <value>Produto ofertado como equivalente, não idêntico: confira a correspondência ("{0}").</value>
+  </data>
+  <data name="AvisoCorrespondenciaDuvidosa" xml:space="preserve">
+    <value>Correspondência incerta: confira se este é o item certo ("{0}").</value>
+  </data>
+  <data name="AvisoObservacaoOrcamento" xml:space="preserve">
+    <value>Observação do orçamento: {0}</value>
+  </data>
+  <data name="AvisoQuantidadeDiferente" xml:space="preserve">
+    <value>Quantidade no orçamento ({0:N3} {1}) diferente da solicitada ({2:N3} {3}).</value>
+  </data>
+  <data name="AvisoTotalDivergente" xml:space="preserve">
+    <value>O total do item ({0:C2}) não corresponde a quantidade × valor unitário, menos o desconto ({1:C2}).</value>
+  </data>
+  <data name="AvisoSemValorUnitario" xml:space="preserve">
+    <value>O orçamento não traz o valor unitário deste item.</value>
+  </data>
+  <data name="AvisoCamposAusentes" xml:space="preserve">
+    <value>Não encontrado no orçamento: {0}.</value>
+  </data>
+  <data name="AvisoAssociacaoSugerida" xml:space="preserve">
+    <value>Item relacionado por você a partir de uma sugestão: confira os valores lidos do orçamento ("{0}").</value>
+  </data>
+
+  <!-- Anexos -->
+  <data name="AnexoTipoNaoPermitido" xml:space="preserve">
+    <value>O arquivo "{0}" não é de um tipo permitido ({1}).</value>
+  </data>
+  <data name="AnexoMuitoGrande" xml:space="preserve">
+    <value>O arquivo "{0}" passa do limite de {1} MB.</value>
+  </data>
+  <data name="AnexosIncluidos" xml:space="preserve">
+    <value>{0} arquivo(s) anexado(s).</value>
+  </data>
+  <data name="AnexoExcluido" xml:space="preserve">
+    <value>Anexo "{0}" removido.</value>
+  </data>
+  <data name="AnexoSalveCotacao" xml:space="preserve">
+    <value>Salve a cotação para anexar arquivos a este item.</value>
   </data>
 
   <!-- Geral -->

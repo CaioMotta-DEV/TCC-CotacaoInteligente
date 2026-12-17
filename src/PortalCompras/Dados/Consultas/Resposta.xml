@@ -21,7 +21,12 @@
              c.dt_abertura                AS "DtAbertura",
              c.dt_encerramento            AS "DtEncerramento",
              c.cd_situacao                AS "CdSituacao",
-             e.nm_razao_social            AS "NmEmpresa"
+             e.nm_razao_social            AS "NmEmpresa",
+             e.nr_cnpj                    AS "NrCnpjEmpresa",
+             e.ds_endereco                AS "DsEnderecoEmpresa",
+             e.nm_cidade                  AS "NmCidadeEmpresa",
+             e.sg_uf                      AS "SgUfEmpresa",
+             e.nr_cep                     AS "NrCepEmpresa"
         FROM tb_cotacao_fornecedor cf
         JOIN tb_cotacao    c ON c.id_cotacao    = cf.id_cotacao
         JOIN tb_empresa    e ON e.id_empresa    = c.id_empresa
@@ -30,26 +35,55 @@
     ]]>
   </consulta>
 
-  <!-- Todos os itens da cotacao com a resposta do fornecedor (quando existir) -->
+  <!--
+    Todos os itens da cotacao com a resposta do fornecedor (quando existir).
+    NrNcmProduto e o NCM do cadastro; NrNcm e o NCM informado na resposta (editavel).
+  -->
   <consulta nome="ListarItensResposta">
     <![CDATA[
       SELECT i.id_cotacao_item        AS "IdCotacaoItem",
              i.nr_sequencia           AS "NrSequencia",
              p.nr_codigo_interno      AS "NrCodigoInterno",
              p.ds_produto             AS "DsProduto",
-             p.nr_ncm                 AS "NrNcm",
+             p.nr_ncm                 AS "NrNcmProduto",
+             i.id_unidade_medida      AS "IdUnidadeSolicitada",
              u.sg_unidade             AS "SgUnidade",
+             u.ds_unidade             AS "DsUnidade",
              i.qt_solicitada          AS "QtSolicitada",
              i.ds_aplicacao           AS "DsAplicacao",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_item_anexo ai
+               WHERE ai.id_cotacao_item = i.id_cotacao_item)              AS "QtAnexosItem",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_resposta_anexo ar
+               WHERE ar.id_cotacao_fornecedor = cf.id_cotacao_fornecedor
+                 AND ar.id_cotacao_item       = i.id_cotacao_item)        AS "QtAnexosProposta",
              r.id_cotacao_resposta    AS "IdCotacaoResposta",
+             r.id_unidade_medida      AS "IdUnidadeOfertada",
+             r.qt_ofertada            AS "QtOfertada",
+             r.id_moeda               AS "IdMoeda",
              r.vl_unitario            AS "VlUnitario",
+             r.cd_origem_material     AS "CdOrigemMaterial",
+             r.nr_ncm                 AS "NrNcm",
              r.ds_marca               AS "DsMarca",
              r.ds_modelo              AS "DsModelo",
              r.qt_prazo_entrega       AS "QtPrazoEntrega",
              r.id_condicao_pagamento  AS "IdCondicaoPagamento",
+             r.cd_tipo_frete          AS "CdTipoFrete",
              r.vl_frete               AS "VlFrete",
+             r.vl_seguro              AS "VlSeguro",
+             r.cd_tipo_desconto       AS "CdTipoDesconto",
+             r.vl_desconto            AS "VlDesconto",
+             COALESCE(r.fl_icms_st, FALSE) AS "FlIcmsSt",
+             r.pc_base_icms           AS "PcBaseIcms",
              r.pc_icms                AS "PcIcms",
+             r.cd_modo_icms           AS "CdModoIcms",
+             r.pc_pis                 AS "PcPis",
+             r.cd_modo_pis            AS "CdModoPis",
+             r.pc_cofins              AS "PcCofins",
+             r.cd_modo_cofins         AS "CdModoCofins",
              r.pc_ipi                 AS "PcIpi",
+             r.cd_modo_ipi            AS "CdModoIpi",
              r.ds_observacao          AS "DsObservacao",
              r.fl_declinado           AS "FlDeclinado"
         FROM tb_cotacao_fornecedor cf
@@ -61,6 +95,15 @@
               AND r.id_cotacao_item       = i.id_cotacao_item
        WHERE cf.id_cotacao_fornecedor = @id_cotacao_fornecedor
        ORDER BY i.nr_sequencia
+    ]]>
+  </consulta>
+
+  <!-- Moeda sugerida nos itens ainda nao respondidos. Consulta escalar: alias "Value" -->
+  <consulta nome="ObterIdMoedaPadrao">
+    <![CDATA[
+      SELECT m.id_moeda AS "Value"
+        FROM tb_moeda m
+       WHERE m.sg_moeda = 'BRL'
     ]]>
   </consulta>
 

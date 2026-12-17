@@ -1,0 +1,70 @@
+@* Janela do Preenchimento inteligente: o fornecedor seleciona o orcamento e envia para processamento *@
+
+<DxPopup @bind-Visible="_visivel"
+         HeaderText="Preenchimento inteligente"
+         Width="620px"
+         MaxWidth="96vw"
+         AllowDrag="true"
+         CloseOnOutsideClick="false"
+         CloseOnEscape="!_processando"
+         ShowCloseButton="!_processando"
+         ShowFooter="true">
+
+    <BodyContentTemplate Context="corpo">
+        <p class="janela-texto">
+            Selecione o orçamento que você já emitiu para esta cotação. Os dados lidos do arquivo
+            serão usados para preencher os itens, que você revisa antes de salvar.
+        </p>
+
+        <AlertaErros Erros="_erros" />
+
+        @if (_arquivo is null)
+        {
+            <div class="area-arquivo">
+                <InputFile OnChange="SelecionarAsync" accept="@FormatosAceitos" disabled="@_lendo" />
+                <span class="icone icone-grande icone-arquivo"></span>
+                <div>
+                    <strong>@(_lendo ? "Lendo arquivo..." : "Clique ou arraste o orçamento aqui")</strong>
+                    <small>PDF (com texto ou digitalizado) ou Excel (.xlsx) | até @TamanhoMaximoMb MB</small>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="arquivo-selecionado">
+                <span class="icone icone-grande icone-arquivo"></span>
+                <div class="arquivo-selecionado-dados">
+                    <strong>@_arquivo.NmArquivo</strong>
+                    <small>@_arquivo.DsTipo | @_arquivo.Tamanho</small>
+                </div>
+                <DxButton Text="Trocar arquivo"
+                          IconCssClass="icone icone-desfazer"
+                          RenderStyle="ButtonRenderStyle.Secondary"
+                          RenderStyleMode="ButtonRenderStyleMode.Outline"
+                          SizeMode="SizeMode.Small"
+                          Enabled="!_processando"
+                          Click="RemoverArquivo" />
+            </div>
+        }
+
+        @if (_mensagem is not null)
+        {
+            <div class="alerta alerta-info">@_mensagem</div>
+        }
+    </BodyContentTemplate>
+
+    <FooterContentTemplate Context="rodape">
+        <div class="rodape-janela">
+            <DxButton Text="Cancelar"
+                      RenderStyle="ButtonRenderStyle.Secondary"
+                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                      Enabled="!_processando"
+                      Click="Fechar" />
+            <DxButton Text="@(_processando ? "Processando..." : "Processar orçamento")"
+                      IconCssClass="icone icone-ia"
+                      RenderStyle="ButtonRenderStyle.Primary"
+                      Enabled="_arquivo is not null && !_processando"
+                      Click="ProcessarAsync" />
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

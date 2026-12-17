@@ -68,7 +68,10 @@
              u.sg_unidade         AS "SgUnidade",
              i.qt_solicitada      AS "QtSolicitada",
              i.vl_previsto        AS "VlPrevisto",
-             i.ds_aplicacao       AS "DsAplicacao"
+             i.ds_aplicacao       AS "DsAplicacao",
+             (SELECT COUNT(*)::int
+                FROM tb_cotacao_item_anexo a
+               WHERE a.id_cotacao_item = i.id_cotacao_item) AS "QtAnexos"
         FROM tb_cotacao_item i
         JOIN tb_produto p        ON p.id_produto        = i.id_produto
         JOIN tb_unidade_medida u ON u.id_unidade_medida = i.id_unidade_medida

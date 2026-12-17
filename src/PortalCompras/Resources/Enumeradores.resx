@@ -42,4 +42,66 @@
   <data name="SituacaoRespostaItem_Declinado" xml:space="preserve">
     <value>Declinado</value>
   </data>
+
+  <!-- OrigemMaterial (tabela A do CST do ICMS) -->
+  <data name="OrigemMaterial_Nacional" xml:space="preserve">
+    <value>0 - Nacional</value>
+  </data>
+  <data name="OrigemMaterial_EstrangeiraImportacaoDireta" xml:space="preserve">
+    <value>1 - Estrangeira - Importação direta</value>
+  </data>
+  <data name="OrigemMaterial_EstrangeiraMercadoInterno" xml:space="preserve">
+    <value>2 - Estrangeira - Adquirida no mercado interno</value>
+  </data>
+  <data name="OrigemMaterial_NacionalImportacaoEntre40e70" xml:space="preserve">
+    <value>3 - Nacional - Conteúdo de importação entre 40% e 70%</value>
+  </data>
+  <data name="OrigemMaterial_NacionalProcessoProdutivoBasico" xml:space="preserve">
+    <value>4 - Nacional - Processo produtivo básico</value>
+  </data>
+  <data name="OrigemMaterial_NacionalImportacaoAte40" xml:space="preserve">
+    <value>5 - Nacional - Conteúdo de importação até 40%</value>
+  </data>
+  <data name="OrigemMaterial_EstrangeiraImportacaoDiretaSemSimilar" xml:space="preserve">
+    <value>6 - Estrangeira - Importação direta, sem similar nacional</value>
+  </data>
+  <data name="OrigemMaterial_EstrangeiraMercadoInternoSemSimilar" xml:space="preserve">
+    <value>7 - Estrangeira - Mercado interno, sem similar nacional</value>
+  </data>
+  <data name="OrigemMaterial_NacionalImportacaoAcima70" xml:space="preserve">
+    <value>8 - Nacional - Conteúdo de importação acima de 70%</value>
+  </data>
+
+  <!-- TipoFrete -->
+  <data name="TipoFrete_Cif" xml:space="preserve">
+    <value>CIF - Custo, seguro e frete</value>
+  </data>
+  <data name="TipoFrete_Fob" xml:space="preserve">
+    <value>FOB - Frete por conta do comprador</value>
+  </data>
+  <data name="TipoFrete_Terceiros" xml:space="preserve">
+    <value>Por conta de terceiros</value>
+  </data>
+  <data name="TipoFrete_SemFrete" xml:space="preserve">
+    <value>Sem frete</value>
+  </data>
+
+  <!-- TipoDesconto -->
+  <data name="TipoDesconto_Valor" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="TipoDesconto_Percentual" xml:space="preserve">
+    <value>Percentual</value>
+  </data>
+
+  <!-- ModoImposto -->
+  <data name="ModoImposto_Incluso" xml:space="preserve">
+    <value>Incluso</value>
+  </data>
+  <data name="ModoImposto_NaoIncluso" xml:space="preserve">
+    <value>Não incluso</value>
+  </data>
+  <data name="ModoImposto_Isento" xml:space="preserve">
+    <value>Isento</value>
+  </data>
 </root>

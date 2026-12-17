@@ -9,8 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="DevExpress.Blazor" Version="26.1.5" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <PackageReference Include="PDFtoImage" Version="5.4.0" />
   </ItemGroup>
 
   <!-- Consultas SQL em XML: copiadas para a pasta de saida e lidas em tempo de execucao -->
@@ -31,6 +34,12 @@
       <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
       <StronglyTypedNamespace>PortalCompras.Resources</StronglyTypedNamespace>
       <StronglyTypedClassName>Enumeradores</StronglyTypedClassName>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\PromptsIa.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)PromptsIa.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>PortalCompras.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>PromptsIa</StronglyTypedClassName>
     </EmbeddedResource>
     <EmbeddedResource Update="Resources\DevExpressPtBr.resx">
       <StronglyTypedFileName>$(IntermediateOutputPath)DevExpressPtBr.Designer.cs</StronglyTypedFileName>

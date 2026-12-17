@@ -53,6 +53,16 @@
     ]]>
   </consulta>
 
+  <consulta nome="ListarMoedas">
+    <![CDATA[
+      SELECT m.id_moeda                          AS "Id",
+             m.sg_moeda || ' - ' || m.ds_moeda   AS "Descricao"
+        FROM tb_moeda m
+       WHERE m.fl_ativo = TRUE
+       ORDER BY m.id_moeda
+    ]]>
+  </consulta>
+
   <consulta nome="ListarCondicoesPagamento">
     <![CDATA[
       SELECT c.id_condicao_pagamento AS "Id",

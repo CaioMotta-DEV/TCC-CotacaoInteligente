@@ -2,7 +2,7 @@
 
 <DxPopup @bind-Visible="_visivel"
          HeaderText="@Titulo"
-         Width="1050px"
+         Width="1260px"
          MaxWidth="96vw"
          MaxHeight="92vh"
          Scrollable="true"
@@ -12,6 +12,45 @@
 
     <BodyContentTemplate Context="corpo">
         <AlertaErros Erros="_erros" />
+
+        @if (_preenchimento is not null)
+        {
+            @* Resumo do Preenchimento inteligente: nada foi gravado ainda *@
+            <div class="alerta alerta-info">
+                <div>
+                    <div>@string.Format(Mensagens.PreenchimentoConcluido, _preenchimento.NmArquivo, _preenchimento.QtItensPreenchidos, _itens.Count)</div>
+                    <small class="texto-suave">@string.Format(Mensagens.PreenchimentoDesempenho, _preenchimento.Duracao.TotalSeconds, _preenchimento.QtTokensEntrada, _preenchimento.QtTokensSaida)</small>
+                </div>
+            </div>
+
+            @if (_preenchimento.Pendencias.Count > 0)
+            {
+                <div class="alerta alerta-aviso">
+                    <ul>
+                        @foreach (var pendencia in _preenchimento.Pendencias)
+                        {
+                            <li>@pendencia</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            @if (_preenchimento.Sugestoes.Count > 0)
+            {
+                @* Linhas que a IA nao associou, mas parecem de itens sem oferta: quem decide e o fornecedor *@
+                <div class="alerta alerta-aviso">
+                    <div class="alerta-conteudo">
+                        <span>@string.Format(Mensagens.PreenchimentoSugestoes, _preenchimento.Sugestoes.Count)</span>
+                        <DxButton Text="Ver sugestões"
+                                  IconCssClass="icone icone-ia"
+                                  RenderStyle="ButtonRenderStyle.Secondary"
+                                  RenderStyleMode="ButtonRenderStyleMode.Outline"
+                                  SizeMode="SizeMode.Small"
+                                  Click="AbrirSugestoes" />
+                    </div>
+                </div>
+            }
+        }
 
         @if (_emLote)
         {
@@ -47,8 +86,13 @@
                 </DxFormLayout>
             </div>
 
-            <div class="alerta alerta-info">Itens sem valor unitário continuarão pendentes.</div>
+            <div class="alerta alerta-info">
+                Itens sem valor unitário continuarão pendentes. Use <span class="icone icone-aplicar-todos"></span>
+                ao lado de um campo para copiar o valor para os demais itens.
+            </div>
         }
+
+        <div class="legenda-obrigatorio">Campos em <span class="rotulo-obrigatorio">vermelho</span> são obrigatórios para os itens com valor unitário.</div>
 
         @if (TotalPaginas > 1)
         {
@@ -63,54 +107,306 @@
             <div class="resposta-item-bloco">
                 <div class="item-titulo">
                     <span class="item-numero">@item.NrSequencia</span>
-                    <span>@item.Titulo</span>
+                    <span>@item.NrCodigoInterno - @item.DsProduto</span>
                 </div>
 
                 <div class="item-detalhe">
-                    <span>NCM: <b>@(item.NrNcm ?? "-")</b></span>
+                    <span>Quantidade solicitada: <b>@item.QtSolicitada.ToString("N3")</b></span>
+                    <span>Unidade solicitada: <b>@item.DsUnidade</b></span>
                     <span>Aplicação: <b>@(item.DsAplicacao ?? "-")</b></span>
+                    <button type="button" class="link-anexo link-anexo-direita" @onclick="() => AbrirAnexosItemAsync(item)">
+                        <span class="icone icone-anexo"></span> @item.QtAnexosItem - Anexo(s) do item da cotação
+                    </button>
                 </div>
 
-                <div class="item-formulario">
-                    <DxFormLayout CaptionPosition="CaptionPosition.Vertical">
-                        <DxFormLayoutItem Caption="Valor unitário (R$) *" ColSpanMd="3">
-                            <DxSpinEdit @bind-Value="item.VlUnitario" MinValue="0m" DisplayFormat="N4" NullText="0,0000" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="Condição de pagamento" ColSpanMd="3">
-                            <DxComboBox Data="Condicoes"
-                                        TextFieldName="@nameof(OpcaoCombo.Descricao)"
-                                        ValueFieldName="@nameof(OpcaoCombo.Id)"
-                                        @bind-Value="item.IdCondicaoPagamento"
-                                        ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="Prazo de entrega (dias)" ColSpanMd="2">
-                            <DxSpinEdit @bind-Value="item.QtPrazoEntrega" MinValue="0" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="Frete (R$)" ColSpanMd="2">
-                            <DxSpinEdit @bind-Value="item.VlFrete" MinValue="0m" DisplayFormat="N2" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="Total do item" ColSpanMd="2">
-                            <span class="valor-total">@item.VlTotal.ToString("C2")</span>
-                        </DxFormLayoutItem>
+                @if (AvisosDoItem(item) is { Count: > 0 } avisos)
+                {
+                    @* Avisos do Preenchimento inteligente para este item *@
+                    <div class="alerta alerta-aviso">
+                        <ul>
+                            @foreach (var aviso in avisos)
+                            {
+                                <li>@aviso</li>
+                            }
+                        </ul>
+                    </div>
+                }
 
-                        <DxFormLayoutItem Caption="Marca" ColSpanMd="3">
-                            <DxTextBox @bind-Text="item.DsMarca" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="Modelo" ColSpanMd="3">
-                            <DxTextBox @bind-Text="item.DsModelo" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="ICMS (%)" ColSpanMd="2">
-                            <DxSpinEdit @bind-Value="item.PcIcms" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem Caption="IPI (%)" ColSpanMd="2">
-                            <DxSpinEdit @bind-Value="item.PcIpi" MinValue="0m" MaxValue="100m" DisplayFormat="N2" />
-                        </DxFormLayoutItem>
+                <div class="resposta-item-grade">
 
-                        <DxFormLayoutItem Caption="Observação" ColSpanMd="12">
-                            <DxTextBox @bind-Text="item.DsObservacao" NullText="Informações adicionais sobre este item" />
-                        </DxFormLayoutItem>
-                    </DxFormLayout>
+                    @* ---------- Dados da proposta ---------- *@
+                    <div class="resposta-item-campos">
+                        <div class="item-links">
+                            <span>Anexo(s) da proposta:</span>
+                            <button type="button" class="link-anexo" @onclick="() => AbrirAnexosPropostaAsync(item)">
+                                <span class="icone icone-anexo"></span> @item.QtAnexosProposta - Anexos
+                            </button>
+                        </div>
+
+                        <DxFormLayout CaptionPosition="CaptionPosition.Horizontal">
+                            <DxFormLayoutItem Caption="Quantidade" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.QtOfertada" MinValue="0m" DisplayFormat="N3" NullText="0,000" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.QtOfertada = o.QtOfertada)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Unidade de medida" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="Unidades"
+                                                TextFieldName="@nameof(UnidadeOpcao.Texto)"
+                                                ValueFieldName="@nameof(UnidadeOpcao.IdUnidadeMedida)"
+                                                @bind-Value="item.IdUnidadeOfertada" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.IdUnidadeOfertada = o.IdUnidadeOfertada)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Moeda" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="Moedas"
+                                                TextFieldName="@nameof(OpcaoCombo.Descricao)"
+                                                ValueFieldName="@nameof(OpcaoCombo.Id)"
+                                                @bind-Value="item.IdMoeda" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.IdMoeda = o.IdMoeda)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Valor unitário" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.VlUnitario" MinValue="0m" DisplayFormat="N4" NullText="0,0000" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.VlUnitario = o.VlUnitario)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Condição de pgto" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="Condicoes"
+                                                TextFieldName="@nameof(OpcaoCombo.Descricao)"
+                                                ValueFieldName="@nameof(OpcaoCombo.Id)"
+                                                @bind-Value="item.IdCondicaoPagamento"
+                                                ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.IdCondicaoPagamento = o.IdCondicaoPagamento)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="NCM" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxTextBox @bind-Text="item.NrNcm" NullText="0000.00.00" MaxLength="10" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.NrNcm = o.NrNcm)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Origem do material" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="_origens"
+                                                TextFieldName="@nameof(OpcaoEnum<OrigemMaterial>.Descricao)"
+                                                ValueFieldName="@nameof(OpcaoEnum<OrigemMaterial>.Valor)"
+                                                @bind-Value="item.CdOrigemMaterial"
+                                                ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.CdOrigemMaterial = o.CdOrigemMaterial)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Marca"ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxTextBox @bind-Text="item.DsMarca" MaxLength="100" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.DsMarca = o.DsMarca)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Frete" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="_tiposFrete"
+                                                TextFieldName="@nameof(OpcaoEnum<TipoFrete>.Descricao)"
+                                                ValueFieldName="@nameof(OpcaoEnum<TipoFrete>.Valor)"
+                                                @bind-Value="item.CdTipoFrete"
+                                                ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.CdTipoFrete = o.CdTipoFrete)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Valor frete" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.VlFrete" MinValue="0m" DisplayFormat="N2" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.VlFrete = o.VlFrete)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Valor do seguro" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.VlSeguro" MinValue="0m" DisplayFormat="N2" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.VlSeguro = o.VlSeguro)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Modelo" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxTextBox @bind-Text="item.DsModelo" MaxLength="100" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.DsModelo = o.DsModelo)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Tipo de desconto" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxComboBox Data="_tiposDesconto"
+                                                TextFieldName="@nameof(OpcaoEnum<TipoDesconto>.Descricao)"
+                                                ValueFieldName="@nameof(OpcaoEnum<TipoDesconto>.Valor)"
+                                                @bind-Value="item.CdTipoDesconto" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.CdTipoDesconto = o.CdTipoDesconto)" />
+                                </div>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem Caption="Desconto" CaptionCssClass="rotulo-obrigatorio" ColSpanMd="6">
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.VlDesconto" MinValue="0m" DisplayFormat="N6" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.VlDesconto = o.VlDesconto)" />
+                                </div>
+                            </DxFormLayoutItem>
+
+                            <DxFormLayoutItem Caption="Observações da proposta" ColSpanMd="12">
+                                <DxTextBox @bind-Text="item.DsObservacao" MaxLength="500" NullText="Informações adicionais sobre este item" />
+                            </DxFormLayoutItem>
+                        </DxFormLayout>
+                    </div>
+
+                    @* ---------- Impostos ---------- *@
+                    <div class="resposta-item-impostos">
+                        <table class="tabela-impostos">
+                            <thead>
+                                <tr>
+                                    <th>Imposto</th>
+                                    <th>S.T.</th>
+                                    <th>Base (%)</th>
+                                    <th>Alíq. (%)</th>
+                                    <th>Modo</th>
+                                    @if (_emLote)
+                                    {
+                                        <th></th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ICMS</td>
+                                    <td class="coluna-st">
+                                        <DxComboBox Data="_opcoesSimNao"
+                                                    TextFieldName="@nameof(OpcaoSimNao.Descricao)"
+                                                    ValueFieldName="@nameof(OpcaoSimNao.Valor)"
+                                                    @bind-Value="item.FlIcmsSt" />
+                                    </td>
+                                    <td class="coluna-percentual">
+                                        <DxSpinEdit @bind-Value="item.PcBaseIcms" MinValue="0m" MaxValue="100m" DisplayFormat="N2"
+                                                    Enabled="item.CdModoIcms != ModoImposto.Isento" />
+                                    </td>
+                                    <td class="coluna-percentual">
+                                        <DxSpinEdit @bind-Value="item.PcIcms" MinValue="0m" MaxValue="100m" DisplayFormat="N2"
+                                                    Enabled="item.CdModoIcms != ModoImposto.Isento" />
+                                    </td>
+                                    <td class="coluna-modo">
+                                        <DxComboBox Data="_modosImposto"
+                                                    TextFieldName="@nameof(OpcaoEnum<ModoImposto>.Descricao)"
+                                                    ValueFieldName="@nameof(OpcaoEnum<ModoImposto>.Valor)"
+                                                    Value="item.CdModoIcms"
+                                                    ValueChanged="@((ModoImposto? modo) => AlterarModoIcms(item, modo))" />
+                                    </td>
+                                    @if (_emLote)
+                                    {
+                                        <td><BotaoReplicar Click="() => Replicar(item, CopiarIcms)" /></td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <td>PIS</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="coluna-percentual">
+                                        <DxSpinEdit @bind-Value="item.PcPis" MinValue="0m" MaxValue="100m" DisplayFormat="N2"
+                                                    Enabled="item.CdModoPis != ModoImposto.Isento" />
+                                    </td>
+                                    <td class="coluna-modo">
+                                        <DxComboBox Data="_modosImposto"
+                                                    TextFieldName="@nameof(OpcaoEnum<ModoImposto>.Descricao)"
+                                                    ValueFieldName="@nameof(OpcaoEnum<ModoImposto>.Valor)"
+                                                    Value="item.CdModoPis"
+                                                    ValueChanged="@((ModoImposto? modo) => { item.CdModoPis = modo; if (modo == ModoImposto.Isento) item.PcPis = null; })" />
+                                    </td>
+                                    @if (_emLote)
+                                    {
+                                        <td><BotaoReplicar Click="() => Replicar(item, (o, d) => { d.PcPis = o.PcPis; d.CdModoPis = o.CdModoPis; })" /></td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <td>COFINS</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="coluna-percentual">
+                                        <DxSpinEdit @bind-Value="item.PcCofins" MinValue="0m" MaxValue="100m" DisplayFormat="N2"
+                                                    Enabled="item.CdModoCofins != ModoImposto.Isento" />
+                                    </td>
+                                    <td class="coluna-modo">
+                                        <DxComboBox Data="_modosImposto"
+                                                    TextFieldName="@nameof(OpcaoEnum<ModoImposto>.Descricao)"
+                                                    ValueFieldName="@nameof(OpcaoEnum<ModoImposto>.Valor)"
+                                                    Value="item.CdModoCofins"
+                                                    ValueChanged="@((ModoImposto? modo) => { item.CdModoCofins = modo; if (modo == ModoImposto.Isento) item.PcCofins = null; })" />
+                                    </td>
+                                    @if (_emLote)
+                                    {
+                                        <td><BotaoReplicar Click="() => Replicar(item, (o, d) => { d.PcCofins = o.PcCofins; d.CdModoCofins = o.CdModoCofins; })" /></td>
+                                    }
+                                </tr>
+                                <tr>
+                                    <td>IPI</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="coluna-percentual">
+                                        <DxSpinEdit @bind-Value="item.PcIpi" MinValue="0m" MaxValue="100m" DisplayFormat="N2"
+                                                    Enabled="item.CdModoIpi != ModoImposto.Isento" />
+                                    </td>
+                                    <td class="coluna-modo">
+                                        <DxComboBox Data="_modosImposto"
+                                                    TextFieldName="@nameof(OpcaoEnum<ModoImposto>.Descricao)"
+                                                    ValueFieldName="@nameof(OpcaoEnum<ModoImposto>.Valor)"
+                                                    Value="item.CdModoIpi"
+                                                    ValueChanged="@((ModoImposto? modo) => { item.CdModoIpi = modo; if (modo == ModoImposto.Isento) item.PcIpi = null; })" />
+                                    </td>
+                                    @if (_emLote)
+                                    {
+                                        <td><BotaoReplicar Click="() => Replicar(item, (o, d) => { d.PcIpi = o.PcIpi; d.CdModoIpi = o.CdModoIpi; })" /></td>
+                                    }
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="resumo-valores">
+                            <div><span>Subtotal</span><b>@item.VlSubtotal.ToString("C2")</b></div>
+                            <div><span>(-) Desconto</span><b>@item.VlDescontoCalculado.ToString("C2")</b></div>
+                            <div><span>(+) Impostos não inclusos</span><b>@item.VlImpostosAcrescidos.ToString("C2")</b></div>
+                            <div><span>(+) Frete e seguro</span><b>@(((item.VlFrete ?? 0) + (item.VlSeguro ?? 0)).ToString("C2"))</b></div>
+                            <div class="resumo-total"><span>Total do item</span><b>@item.VlTotal.ToString("C2")</b></div>
+                        </div>
+                    </div>
                 </div>
+
+                @* ---------- Local de entrega ---------- *@
+                <table class="tabela-entrega">
+                    <thead>
+                        <tr>
+                            <th>Local de entrega</th>
+                            <th style="width: 110px;">Condição</th>
+                            <th style="width: 190px;" class="rotulo-obrigatorio">Entrega</th>
+                            <th style="width: 140px; text-align: right;">Quantidade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div>@Participacao?.LocalEntregaEmpresa</div>
+                                <div class="texto-suave">@Participacao?.LocalEntregaEndereco</div>
+                            </td>
+                            <td>Dias</td>
+                            <td>
+                                <div class="campo-replicar">
+                                    <DxSpinEdit @bind-Value="item.QtPrazoEntrega" MinValue="0" NullText="0" />
+                                    <BotaoReplicar Visivel="_emLote" Click="() => Replicar(item, (o, d) => d.QtPrazoEntrega = o.QtPrazoEntrega)" />
+                                </div>
+                            </td>
+                            <td style="text-align: right;">@((item.QtOfertada ?? 0).ToString("N3")) @SiglaUnidade(item.IdUnidadeOfertada)</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         }
     </BodyContentTemplate>
@@ -130,3 +426,7 @@
         </div>
     </FooterContentTemplate>
 </DxPopup>
+
+<AnexosJanela @ref="_janelaAnexos" Alterado="AoAlterarAnexosAsync" />
+
+<SugestoesAssociacaoJanela @ref="_janelaSugestoes" Associada="AoAssociarSugestao" />

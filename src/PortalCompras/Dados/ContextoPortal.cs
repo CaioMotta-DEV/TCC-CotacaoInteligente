@@ -19,10 +19,14 @@ public class ContextoPortal : DbContext
     public DbSet<UnidadeMedida> UnidadesMedida => Set<UnidadeMedida>();
     public DbSet<Produto> Produtos => Set<Produto>();
     public DbSet<CondicaoPagamento> CondicoesPagamento => Set<CondicaoPagamento>();
+    public DbSet<Moeda> Moedas => Set<Moeda>();
     public DbSet<Cotacao> Cotacoes => Set<Cotacao>();
     public DbSet<CotacaoItem> CotacaoItens => Set<CotacaoItem>();
     public DbSet<CotacaoFornecedor> CotacaoFornecedores => Set<CotacaoFornecedor>();
     public DbSet<CotacaoResposta> CotacaoRespostas => Set<CotacaoResposta>();
+    public DbSet<CotacaoItemAnexo> CotacaoItemAnexos => Set<CotacaoItemAnexo>();
+    public DbSet<CotacaoRespostaAnexo> CotacaoRespostaAnexos => Set<CotacaoRespostaAnexo>();
+    public DbSet<LogPreenchimento> LogsPreenchimento => Set<LogPreenchimento>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracao)
     {

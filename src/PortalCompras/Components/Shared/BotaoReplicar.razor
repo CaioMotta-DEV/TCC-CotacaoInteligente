@@ -1,0 +1,19 @@
+@* Botao ">>" da resposta em lote: copia o valor do campo para os demais itens da janela *@
+
+@if (Visivel)
+{
+    <button type="button" class="botao-replicar" title="@Titulo" @onclick="Click">
+        <span class="icone icone-aplicar-todos"></span>
+    </button>
+}
+
+@code {
+    [Parameter]
+    public bool Visivel { get; set; } = true;
+
+    [Parameter]
+    public string Titulo { get; set; } = "Replicar este valor para os demais itens";
+
+    [Parameter]
+    public EventCallback Click { get; set; }
+}

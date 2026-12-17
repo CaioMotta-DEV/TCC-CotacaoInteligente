@@ -1,0 +1,74 @@
+@* Janela de sugestoes: linhas do orcamento sem item da cotacao que o fornecedor pode relacionar *@
+
+<DxPopup @bind-Visible="_visivel"
+         HeaderText="Sugestões de associação"
+         Width="1000px"
+         MaxWidth="96vw"
+         MaxHeight="92vh"
+         Scrollable="true"
+         AllowDrag="true"
+         CloseOnOutsideClick="false"
+         ShowFooter="true">
+
+    <BodyContentTemplate Context="corpo">
+        <p class="janela-texto">
+            Estas linhas do orçamento não foram relacionadas a nenhum item da cotação, mas parecem ser de
+            itens que ficaram sem oferta. Confira os dois lados e decida item a item. Nada é salvo aqui:
+            ao associar, o item volta preenchido para a janela de resposta.
+        </p>
+
+        @foreach (var sugestao in _sugestoes)
+        {
+            <div class="sugestao-bloco">
+                <div class="sugestao-lado">
+                    <div class="sugestao-rotulo">Item da cotação sem oferta</div>
+                    <div class="item-titulo">
+                        <span class="item-numero">@sugestao.Item.NrSequencia</span>
+                        <span>@sugestao.Item.NrCodigoInterno - @sugestao.Item.DsProduto</span>
+                    </div>
+                    <div class="item-detalhe">
+                        <span>Quantidade: <b>@sugestao.Item.QtSolicitada.ToString("N3")</b></span>
+                        <span>Unidade: <b>@sugestao.Item.SgUnidade</b></span>
+                    </div>
+                </div>
+
+                <div class="sugestao-lado">
+                    <div class="sugestao-rotulo">
+                        Linha do orçamento@(sugestao.NrPagina is int pagina ? $" - página {pagina}"
+                            : sugestao.NrLinhaPlanilha is int linha ? $" - linha {linha} da planilha" : string.Empty)
+                    </div>
+                    <div class="sugestao-produto">@sugestao.DsProdutoOrcamento</div>
+                    <div class="item-detalhe">
+                        <span>Quantidade: <b>@(sugestao.QtOrcamento?.ToString("N3") ?? "-")</b></span>
+                        <span>Unidade: <b>@(sugestao.SgUnidadeOrcamento ?? "-")</b></span>
+                        <span>Valor unitário: <b>@(sugestao.VlUnitarioOrcamento?.ToString("C2") ?? "-")</b></span>
+                    </div>
+                </div>
+
+                <div class="sugestao-acoes">
+                    <DxButton Text="Associar"
+                              IconCssClass="icone icone-responder"
+                              RenderStyle="ButtonRenderStyle.Primary"
+                              SizeMode="SizeMode.Small"
+                              Click="() => AssociarAsync(sugestao)" />
+                    <DxButton Text="Ignorar"
+                              IconCssClass="icone icone-limpar"
+                              RenderStyle="ButtonRenderStyle.Secondary"
+                              RenderStyleMode="ButtonRenderStyleMode.Outline"
+                              SizeMode="SizeMode.Small"
+                              Click="() => Ignorar(sugestao)" />
+                </div>
+            </div>
+        }
+    </BodyContentTemplate>
+
+    <FooterContentTemplate Context="rodape">
+        <div class="rodape-janela">
+            <DxButton Text="Fechar"
+                      IconCssClass="icone icone-fechar"
+                      RenderStyle="ButtonRenderStyle.Secondary"
+                      RenderStyleMode="ButtonRenderStyleMode.Outline"
+                      Click="Fechar" />
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

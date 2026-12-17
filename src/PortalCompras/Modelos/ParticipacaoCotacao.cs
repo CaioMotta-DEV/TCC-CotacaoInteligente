@@ -22,8 +22,26 @@ public class ParticipacaoCotacao
     public DateTime DtEncerramento { get; set; }
     public SituacaoCotacao CdSituacao { get; set; }
     public string NmEmpresa { get; set; } = string.Empty;
+    public string NrCnpjEmpresa { get; set; } = string.Empty;
+    public string? DsEnderecoEmpresa { get; set; }
+    public string? NmCidadeEmpresa { get; set; }
+    public string? SgUfEmpresa { get; set; }
+    public string? NrCepEmpresa { get; set; }
 
     public string NumeroFormatado => Formatacao.NumeroCotacao(NrCotacao, NrAno);
+
+    /// <summary>
+    /// Local de entrega dos itens (endereco da empresa compradora), em duas linhas.
+    /// </summary>
+    public string LocalEntregaEmpresa => $"{NrCnpjEmpresa} - {NmEmpresa}";
+
+    public string LocalEntregaEndereco => string.Join(" - ", new[]
+    {
+        DsEnderecoEmpresa,
+        NmCidadeEmpresa,
+        SgUfEmpresa,
+        string.IsNullOrWhiteSpace(NrCepEmpresa) ? null : $"CEP: {NrCepEmpresa}"
+    }.Where(parte => !string.IsNullOrWhiteSpace(parte)));
 
     /// <summary>
     /// O fornecedor so pode responder enquanto a cotacao esta em andamento e ele nao declinou.

@@ -33,4 +33,7 @@ public class CadastroServico : ServicoBase
 
     public Task<List<OpcaoCombo>> ListarCondicoesPagamentoAsync() =>
         ConsultarAsync<OpcaoCombo>("ListarCondicoesPagamento");
+
+    public Task<List<OpcaoCombo>> ListarMoedasAsync() =>
+        ConsultarAsync<OpcaoCombo>("ListarMoedas");
 }

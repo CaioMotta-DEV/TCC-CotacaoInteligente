@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Modulo: Anexo
+  Lista de anexos do item da cotacao (empresa) e da proposta do fornecedor para o item.
+  O conteudo (bl_conteudo) nao e lido aqui; o download busca o arquivo pelo id.
+-->
+<consultas>
+
+  <consulta nome="ListarAnexosItem">
+    <![CDATA[
+      SELECT a.id_cotacao_item_anexo  AS "IdAnexo",
+             a.nm_arquivo             AS "NmArquivo",
+             a.ds_tipo_conteudo       AS "DsTipoConteudo",
+             a.qt_bytes               AS "QtBytes",
+             a.dt_cadastro            AS "DtCadastro"
+        FROM tb_cotacao_item_anexo a
+       WHERE a.id_cotacao_item = @id_cotacao_item
+       ORDER BY a.dt_cadastro, a.id_cotacao_item_anexo
+    ]]>
+  </consulta>
+
+  <consulta nome="ListarAnexosProposta">
+    <![CDATA[
+      SELECT a.id_cotacao_resposta_anexo AS "IdAnexo",
+             a.nm_arquivo                AS "NmArquivo",
+             a.ds_tipo_conteudo          AS "DsTipoConteudo",
+             a.qt_bytes                  AS "QtBytes",
+             a.dt_cadastro               AS "DtCadastro"
+        FROM tb_cotacao_resposta_anexo a
+       WHERE a.id_cotacao_fornecedor = @id_cotacao_fornecedor
+         AND a.id_cotacao_item       = @id_cotacao_item
+       ORDER BY a.dt_cadastro, a.id_cotacao_resposta_anexo
+    ]]>
+  </consulta>
+
+</consultas>

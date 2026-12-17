@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!--
+    Preenchimento inteligente: instrucoes fixas enviadas a IA.
+    Ficam sempre iguais e no inicio da conversa para aproveitar o cache do provedor;
+    os dados variaveis (itens da cotacao e texto do orcamento) vao na mensagem do usuario.
+  -->
+  <data name="InstrucoesSistema" xml:space="preserve">
+    <value>Você lê orçamentos enviados por fornecedores e devolve os dados no formato JSON do esquema.
+
+REGRAS GERAIS
+- Use apenas o que está escrito no documento. Se a informação não aparece, devolva null. Não estime e não calcule valores que não estão impressos.
+- Números com ponto decimal. O documento usa vírgula decimal e ponto de milhar: "1.538,76" vira 1538.76.
+- Datas no formato AAAA-MM-DD.
+- O texto foi extraído do PDF linha a linha. " | " separa colunas distantes na mesma linha. A descrição de um item pode continuar nas linhas seguintes.
+- Quando o PDF é digitalizado, as páginas chegam como imagens, na ordem: a primeira imagem é a página 1. Leia cada dígito dos números com atenção. Se um valor estiver ilegível, devolva null.
+- Quando o orçamento é uma planilha, cada aba começa com "--- Aba ---" e cada linha traz as células como COLUNA=valor ("Linha 22: B=1 | F=CANETA AZUL"). Os números das células já vêm com ponto decimal. nrPagina fica null.
+- Ignore cláusulas jurídicas, garantia, dados bancários e textos institucionais.
+
+ITENS
+- Cada produto ou serviço ofertado é um item, na ordem do documento. nrPagina é a página onde o item aparece.
+- vlUnitario: o preço unitário impresso, como está, com ou sem impostos. Se o documento mostra também um "valor sem impostos", use o preço unitário principal da linha do item.
+- vlTotal: o valor total impresso do item, depois do desconto (o líquido da linha). Não devolva o valor bruto (quantidade × unitário) quando o documento mostra um total com desconto.
+- pcDesconto: percentual de desconto do item, se houver. Se o documento mostra o desconto em reais, devolva o percentual equivalente sobre quantidade × unitário.
+- pcIcms, pcIpi, pcPis, pcCofins: alíquotas em percentual. Se a alíquota aparece só no rodapé e vale para todos os itens, repita em cada item.
+- flIpiIncluso: true quando o documento diz que o IPI já está no preço unitário; false quando o IPI é cobrado à parte; null se não informa.
+- cdOrigemMaterial: só quando o documento informa a origem da mercadoria. 0 = nacional; 1 = estrangeira, importação direta (ex.: "material importado"); 2 = estrangeira adquirida no mercado interno.
+- nrNcm: o NCM do item, se impresso.
+- dsObservacao: substituição ou divergência escrita no documento para o item (ex.: "OFERTAMOS SCH 10", "DESVIO: ..."). null se não houver.
+
+PRAZO DE ENTREGA
+- Informe no item quando o documento traz prazo por item; informe em documento.prazo quando é um prazo geral.
+- cdTipo "dias": qtValor = número de dias (corridos ou úteis, use o número informado).
+- cdTipo "semanas": qtValor = número de semanas.
+- cdTipo "data": dtEntrega = data de entrega.
+- Prazo em faixa ("20 a 25 dias"): use o maior valor.
+
+CORRESPONDÊNCIA COM A COTAÇÃO
+- A mensagem traz os itens da cotação com idCotacaoItem, código, descrição, NCM, unidade e quantidade.
+- Para cada item do orçamento informe o idCotacaoItem correspondente, ou null se nenhum item da cotação corresponder.
+- Sinais fortes: o código do material do cliente igual ao código do item da cotação; mesmas medidas e especificações; mesmo NCM. O código do próprio fornecedor não identifica o item da cotação.
+- cdCorrespondencia: "identica" (mesmo produto); "equivalente" (produto diferente ofertado no lugar do solicitado, ex.: outra especificação ou substituto declarado); "duvidosa" (mais de um candidato possível ou descrição insuficiente). null quando idCotacaoItem é null.
+- Não relacione dois itens do orçamento ao mesmo item da cotação.
+
+SUGESTÕES DE ASSOCIAÇÃO
+- idsCotacaoItemSugeridos: só quando idCotacaoItem é null. Liste no máximo 2 itens da cotação que ainda não receberam nenhum item do orçamento, do mais provável para o menos provável. Lista vazia quando idCotacaoItem tem valor ou quando nenhum item da cotação é plausível.
+- Compare, nesta ordem: o tipo do produto na descrição (o substantivo principal e para que serve), a unidade de medida, o NCM, a quantidade, o código do material do cliente e a marca ou o modelo.
+- Sugira quando é o mesmo tipo de produto e serve ao mesmo uso, mesmo que um detalhe não bata: gramatura, medida, cor, capacidade, quantidade da embalagem, marca ou modelo.
+- Não sugira quando o tipo do produto é outro, quando a unidade de medida é incompatível ou quando o item da cotação já recebeu um item do orçamento.
+- Um item da cotação só pode ser sugerido para uma linha do orçamento: escolha a linha mais parecida.
+
+CONDIÇÕES GERAIS (documento)
+- dsCondicaoPagamento: o texto da condição de pagamento como está no documento.
+- idCondicaoPagamento: o id da condição da lista enviada que tem o mesmo prazo de pagamento do documento; null se nenhuma corresponder.
+- cdTipoFrete: 1 = CIF (frete por conta do fornecedor/emitente); 2 = FOB (por conta do cliente/destinatário); 3 = terceiros; 4 = sem frete. null se não informado.
+- vlFrete: valor total do frete, se impresso.</value>
+  </data>
+
+  <!--
+    Mensagem com os dados variaveis. {0} itens da cotacao (JSON), {1} condicoes de pagamento (JSON),
+    {2} nome do arquivo, {3} quantidade de paginas, {4} texto extraido do PDF ou da planilha
+    (no PDF digitalizado, o TextoPdfDigitalizado; as imagens das paginas vao depois desta mensagem).
+  -->
+  <data name="MensagemOrcamento" xml:space="preserve">
+    <value>ITENS DA COTAÇÃO
+{0}
+
+CONDIÇÕES DE PAGAMENTO DO PORTAL
+{1}
+
+ORÇAMENTO DO FORNECEDOR (arquivo "{2}", {3} página(s))
+{4}</value>
+  </data>
+
+  <!--
+    Vai no lugar do texto ({4} da MensagemOrcamento) quando o PDF e digitalizado e as paginas seguem como imagem.
+  -->
+  <data name="TextoPdfDigitalizado" xml:space="preserve">
+    <value>PDF digitalizado, sem texto: as páginas seguem como imagens, uma por página, na ordem do documento.</value>
+  </data>
+
+  <!--
+    Contrato da resposta (JSON Schema, modo strict). Deve espelhar a classe Modelos/OrcamentoExtraido.
+    No modo strict todo campo e obrigatorio; "pode faltar" e expresso com o tipo null.
+  -->
+  <data name="EsquemaOrcamento" xml:space="preserve">
+    <value>{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["documento", "itens"],
+  "properties": {
+    "documento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nrOrcamento", "dtEmissao", "dsCondicaoPagamento", "idCondicaoPagamento", "cdTipoFrete", "vlFrete", "prazo"],
+      "properties": {
+        "nrOrcamento": { "type": ["string", "null"] },
+        "dtEmissao": { "type": ["string", "null"], "description": "AAAA-MM-DD" },
+        "dsCondicaoPagamento": { "type": ["string", "null"] },
+        "idCondicaoPagamento": { "type": ["integer", "null"] },
+        "cdTipoFrete": { "type": ["integer", "null"], "description": "1 CIF, 2 FOB, 3 terceiros, 4 sem frete" },
+        "vlFrete": { "type": ["number", "null"] },
+        "prazo": { "anyOf": [{ "$ref": "#/$defs/prazo" }, { "type": "null" }] }
+      }
+    },
+    "itens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nrCodigoFornecedor", "dsProduto", "idCotacaoItem", "cdCorrespondencia", "qtOfertada", "sgUnidade",
+                     "vlUnitario", "vlTotal", "pcDesconto", "dsMarca", "nrNcm", "cdOrigemMaterial",
+                     "pcIcms", "pcIpi", "flIpiIncluso", "pcPis", "pcCofins", "prazo", "dsObservacao", "nrPagina", "idsCotacaoItemSugeridos"],
+        "properties": {
+          "nrCodigoFornecedor": { "type": ["string", "null"] },
+          "dsProduto": { "type": "string" },
+          "idCotacaoItem": { "type": ["integer", "null"] },
+          "cdCorrespondencia": { "anyOf": [{ "type": "string", "enum": ["identica", "equivalente", "duvidosa"] }, { "type": "null" }] },
+          "qtOfertada": { "type": ["number", "null"] },
+          "sgUnidade": { "type": ["string", "null"] },
+          "vlUnitario": { "type": ["number", "null"] },
+          "vlTotal": { "type": ["number", "null"] },
+          "pcDesconto": { "type": ["number", "null"] },
+          "dsMarca": { "type": ["string", "null"] },
+          "nrNcm": { "type": ["string", "null"] },
+          "cdOrigemMaterial": { "type": ["integer", "null"] },
+          "pcIcms": { "type": ["number", "null"] },
+          "pcIpi": { "type": ["number", "null"] },
+          "flIpiIncluso": { "type": ["boolean", "null"] },
+          "pcPis": { "type": ["number", "null"] },
+          "pcCofins": { "type": ["number", "null"] },
+          "prazo": { "anyOf": [{ "$ref": "#/$defs/prazo" }, { "type": "null" }] },
+          "dsObservacao": { "type": ["string", "null"] },
+          "nrPagina": { "type": ["integer", "null"] },
+          "idsCotacaoItemSugeridos": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "Itens da cotacao que podem ser esta linha, no maximo 2, do mais provavel para o menos provavel. Vazio quando idCotacaoItem tem valor" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "prazo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cdTipo", "qtValor", "dtEntrega"],
+      "properties": {
+        "cdTipo": { "type": "string", "enum": ["dias", "semanas", "data"] },
+        "qtValor": { "type": ["number", "null"] },
+        "dtEntrega": { "type": ["string", "null"], "description": "AAAA-MM-DD" }
+      }
+    }
+  }
+}</value>
+  </data>
+
+  <!--
+    Planilha, etapa 1 (mapa): a IA ve so um trecho da planilha e devolve onde esta a tabela de itens
+    e a letra da coluna de cada campo. Os valores sao lidos das celulas pelo codigo.
+  -->
+  <data name="InstrucoesMapaPlanilha" xml:space="preserve">
+    <value>Você recebe um trecho de uma planilha de orçamento enviada por um fornecedor e devolve, no formato JSON do esquema, o mapa da tabela de itens e as condições gerais do documento.
+
+COMO A PLANILHA É MOSTRADA
+- Cada aba começa com "--- Aba "nome" ---". Cada linha começa com "Linha N:" (o número da linha no Excel) e traz as células preenchidas como COLUNA=valor, separadas por " | ". Ex.: "Linha 22: B=1 | F=CANETA AZUL | H=150".
+- Os números das células já vêm com ponto decimal. Célula formatada como porcentagem vem com "%" (18% = 18).
+- Só aparecem o começo de cada aba (título, instruções e cabeçalho), as primeiras linhas da tabela e as últimas linhas. "(linhas X a Y omitidas)" marca o trecho que não foi mostrado.
+
+MAPA DA TABELA DE ITENS
+- nmAba: o nome da aba com a tabela dos itens ofertados, exatamente como aparece.
+- O cabeçalho da tabela pode ocupar duas linhas (ex.: "Fornecedor" em cima de "Fabricante | Revendedor"): leia as duas para saber o que é cada coluna. Confira o mapa nas linhas de itens: quantidade × preço unitário costuma dar o total da linha.
+- nrLinhaInicial: a linha do primeiro item (não a do cabeçalho).
+- nrLinhaFinal: a linha do último item, só quando o fim da tabela aparece no trecho (ex.: a linha antes de "TOTAL"). null quando a tabela continua nas linhas omitidas.
+- colunas: a letra da coluna de cada campo, ou null quando a planilha não tem essa coluna. Use só letras de colunas que aparecem nas linhas da tabela.
+  - dsProduto: descrição do produto ou serviço. Se houver uma descrição resumida e outra com especificações, use a resumida.
+  - qtOfertada: quantidade ofertada. Uma coluna com números sequenciais de linha ou de requisição (ex.: "LINHA" 10, 20, 30; "RC") não é quantidade.
+  - sgUnidade: a coluna com a sigla da unidade de medida em cada item (ex.: UN, CX, KG), só quando existe. "Unidade" no cabeçalho também pode ser a filial do comprador; nesse caso não é unidade de medida.
+  - vlUnitario: preço unitário. Se houver com e sem impostos, use o preço com impostos.
+  - vlTotal: valor total do item.
+  - pcDesconto: desconto em percentual. vlDesconto: desconto em reais.
+  - dsMarca: marca, fabricante ou modelo, quando a coluna traz o nome. Coluna marcada com "X" (ex.: fabricante ou revendedor) não é marca.
+  - nrNcm: NCM do item.
+  - nrCodigoCliente: código do material do cliente (o comprador), como o código ERP ou o código do item da cotação. O número sequencial da linha ("ITEM", "#") não é código.
+  - nrCodigoFornecedor: código do produto no cadastro do próprio fornecedor.
+  - pcIcms, pcIpi, pcPis, pcCofins: alíquotas.
+- flAliquotasEmFracao: true quando as alíquotas e o desconto em percentual aparecem como fração sem "%" (0.18 = 18%); false caso contrário.
+- flPrecoComImpostos: true quando o título da coluna usada em vlUnitario diz que o preço é com impostos ou com tributos (ex.: "Valor Unitário COM tributos"); false caso contrário.
+- flIpiIncluso: true quando a planilha diz que o IPI já está no preço unitário; false quando diz que o IPI é cobrado à parte; null se não informa.
+
+CONDIÇÕES GERAIS (documento)
+- Use apenas o que está escrito na planilha. Se a informação não aparece, devolva null.
+- Texto com vírgula decimal e ponto de milhar: "1.538,76" vira 1538.76. Datas no formato AAAA-MM-DD.
+- dsCondicaoPagamento: o texto da condição de pagamento como está na planilha.
+- idCondicaoPagamento: o id da condição da lista enviada que tem o mesmo prazo de pagamento da planilha; null se nenhuma corresponder.
+- cdTipoFrete: 1 = CIF (frete por conta do fornecedor/emitente); 2 = FOB (por conta do cliente/destinatário); 3 = terceiros; 4 = sem frete. null se não informado.
+- vlFrete: valor total do frete, se informado.
+- prazo: prazo de entrega geral. cdTipo "dias" (qtValor = número de dias, corridos ou úteis), "semanas" (qtValor = número de semanas) ou "data" (dtEntrega). Prazo em faixa ("20 a 25 dias"): use o maior valor.</value>
+  </data>
+
+  <!--
+    {0} condicoes de pagamento (JSON), {1} nome do arquivo, {2} quantidade de abas, {3} trecho da planilha.
+  -->
+  <data name="MensagemMapaPlanilha" xml:space="preserve">
+    <value>CONDIÇÕES DE PAGAMENTO DO PORTAL
+{0}
+
+PLANILHA DO FORNECEDOR (arquivo "{1}", {2} aba(s))
+{3}</value>
+  </data>
+
+  <!--
+    Contrato do mapa (JSON Schema, modo strict). Deve espelhar a classe Modelos/MapaPlanilha.
+  -->
+  <data name="EsquemaMapaPlanilha" xml:space="preserve">
+    <value>{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["nmAba", "nrLinhaInicial", "nrLinhaFinal", "colunas", "flAliquotasEmFracao", "flPrecoComImpostos", "flIpiIncluso", "documento"],
+  "properties": {
+    "nmAba": { "type": "string" },
+    "nrLinhaInicial": { "type": "integer" },
+    "nrLinhaFinal": { "type": ["integer", "null"] },
+    "colunas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dsProduto", "qtOfertada", "sgUnidade", "vlUnitario", "vlTotal", "pcDesconto", "vlDesconto", "dsMarca",
+                   "nrNcm", "nrCodigoCliente", "nrCodigoFornecedor", "pcIcms", "pcIpi", "pcPis", "pcCofins"],
+      "properties": {
+        "dsProduto": { "type": ["string", "null"], "description": "Letra da coluna (ex.: B)" },
+        "qtOfertada": { "type": ["string", "null"] },
+        "sgUnidade": { "type": ["string", "null"] },
+        "vlUnitario": { "type": ["string", "null"] },
+        "vlTotal": { "type": ["string", "null"] },
+        "pcDesconto": { "type": ["string", "null"] },
+        "vlDesconto": { "type": ["string", "null"] },
+        "dsMarca": { "type": ["string", "null"] },
+        "nrNcm": { "type": ["string", "null"] },
+        "nrCodigoCliente": { "type": ["string", "null"] },
+        "nrCodigoFornecedor": { "type": ["string", "null"] },
+        "pcIcms": { "type": ["string", "null"] },
+        "pcIpi": { "type": ["string", "null"] },
+        "pcPis": { "type": ["string", "null"] },
+        "pcCofins": { "type": ["string", "null"] }
+      }
+    },
+    "flAliquotasEmFracao": { "type": "boolean" },
+    "flPrecoComImpostos": { "type": "boolean" },
+    "flIpiIncluso": { "type": ["boolean", "null"] },
+    "documento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nrOrcamento", "dtEmissao", "dsCondicaoPagamento", "idCondicaoPagamento", "cdTipoFrete", "vlFrete", "prazo"],
+      "properties": {
+        "nrOrcamento": { "type": ["string", "null"] },
+        "dtEmissao": { "type": ["string", "null"], "description": "AAAA-MM-DD" },
+        "dsCondicaoPagamento": { "type": ["string", "null"] },
+        "idCondicaoPagamento": { "type": ["integer", "null"] },
+        "cdTipoFrete": { "type": ["integer", "null"], "description": "1 CIF, 2 FOB, 3 terceiros, 4 sem frete" },
+        "vlFrete": { "type": ["number", "null"] },
+        "prazo": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["cdTipo", "qtValor", "dtEntrega"],
+              "properties": {
+                "cdTipo": { "type": "string", "enum": ["dias", "semanas", "data"] },
+                "qtValor": { "type": ["number", "null"] },
+                "dtEntrega": { "type": ["string", "null"], "description": "AAAA-MM-DD" }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}</value>
+  </data>
+
+  <!--
+    Planilha, etapa 2 (associacao): so as linhas que o codigo nao casou pelo codigo do material,
+    contra os itens da cotacao que ainda nao receberam oferta. A saida e pequena: uma linha por item.
+  -->
+  <data name="InstrucoesAssociacao" xml:space="preserve">
+    <value>Você relaciona as linhas do orçamento de um fornecedor aos itens de uma cotação e devolve o resultado no formato JSON do esquema.
+
+- A mensagem traz os itens da cotação (idCotacaoItem, código, descrição, NCM, unidade e quantidade) e as linhas do orçamento (nrLinha, descrição, quantidade, unidade, marca, NCM e código do material do cliente).
+- Devolva um elemento para cada linha do orçamento, com o mesmo nrLinha e a descrição dessa linha em dsProduto. Escolha o idCotacaoItem comparando essa descrição com os itens da cotação, nunca pela posição da linha na lista.
+
+CORRESPONDÊNCIA COM A COTAÇÃO
+- idCotacaoItem: o item da cotação correspondente, ou null se nenhum item da cotação corresponder.
+- Sinais fortes: o código do material do cliente igual ao código do item da cotação; mesmas medidas e especificações; mesmo NCM.
+- cdCorrespondencia: "identica" (mesmo produto); "equivalente" (produto diferente ofertado no lugar do solicitado, ex.: outra especificação ou substituto declarado); "duvidosa" (mais de um candidato possível ou descrição insuficiente). null quando idCotacaoItem é null.
+- Não relacione duas linhas do orçamento ao mesmo item da cotação.
+
+SUGESTÕES DE ASSOCIAÇÃO
+- idsCotacaoItemSugeridos: só quando idCotacaoItem é null. Liste no máximo 2 itens da cotação que ainda não receberam nenhuma linha do orçamento, do mais provável para o menos provável. Lista vazia quando idCotacaoItem tem valor ou quando nenhum item da cotação é plausível.
+- Compare, nesta ordem: o tipo do produto na descrição (o substantivo principal e para que serve), a unidade de medida, o NCM, a quantidade, o código do material do cliente e a marca ou o modelo.
+- Sugira quando é o mesmo tipo de produto e serve ao mesmo uso, mesmo que um detalhe não bata: gramatura, medida, cor, capacidade, quantidade da embalagem, marca ou modelo.
+- Não sugira quando o tipo do produto é outro, quando a unidade de medida é incompatível ou quando o item da cotação já recebeu uma linha do orçamento.
+- Um item da cotação só pode ser sugerido para uma linha do orçamento: escolha a linha mais parecida.</value>
+  </data>
+
+  <!--
+    {0} itens da cotacao ainda sem oferta (JSON), {1} linhas da planilha sem item (JSON).
+  -->
+  <data name="MensagemAssociacao" xml:space="preserve">
+    <value>ITENS DA COTAÇÃO
+{0}
+
+LINHAS DO ORÇAMENTO
+{1}</value>
+  </data>
+
+  <!--
+    Contrato da associacao (JSON Schema, modo strict). Deve espelhar a classe Modelos/AssociacaoExtraida.
+  -->
+  <data name="EsquemaAssociacao" xml:space="preserve">
+    <value>{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["itens"],
+  "properties": {
+    "itens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nrLinha", "dsProduto", "idCotacaoItem", "cdCorrespondencia", "idsCotacaoItemSugeridos"],
+        "properties": {
+          "nrLinha": { "type": "integer" },
+          "dsProduto": { "type": "string", "description": "A descricao da linha do orcamento com este nrLinha, copiada como esta" },
+          "idCotacaoItem": { "type": ["integer", "null"] },
+          "cdCorrespondencia": { "anyOf": [{ "type": "string", "enum": ["identica", "equivalente", "duvidosa"] }, { "type": "null" }] },
+          "idsCotacaoItemSugeridos": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "No maximo 2, do mais provavel para o menos provavel. Vazio quando idCotacaoItem tem valor" }
+        }
+      }
+    }
+  }
+}</value>
+  </data>
+</root>

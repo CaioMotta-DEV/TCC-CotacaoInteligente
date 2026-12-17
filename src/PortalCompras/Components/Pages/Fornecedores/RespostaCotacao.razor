@@ -40,12 +40,12 @@ else
             @* ---------- Barra de acoes ---------- *@
             <div class="barra-ferramentas">
                 <span class="botao-ia-grupo">
-                    @* Funcionalidade de IA sera implementada na proxima etapa do TCC *@
                     <DxButton Id="botao-preenchimento-inteligente"
                               Text="Preenchimento inteligente"
                               IconCssClass="icone icone-ia"
                               RenderStyle="ButtonRenderStyle.Primary"
-                              Enabled="_participacao.PermiteResposta" />
+                              Enabled="_participacao.PermiteResposta"
+                              Click="AbrirPreenchimentoInteligente" />
                     <DxButton Id="botao-ajuda-ia"
                               title="O que é o Preenchimento inteligente?"
                               IconCssClass="icone icone-grande icone-ajuda"
@@ -113,7 +113,7 @@ else
                     @if (item.Situacao == SituacaoRespostaItem.Respondido)
                     {
                         <div class="item-resumo">
-                            <span>Valor unitário: <b>@item.VlUnitario?.ToString("C4")</b></span>
+                            <span>Valor unitário: <b>@item.VlUnitario?.ToString("N4")</b> @DescricaoMoeda(item.IdMoeda)</span>
                             <span>Total: <b>@item.VlTotal.ToString("C2")</b></span>
                             <span>Marca: <b>@(item.DsMarca ?? "-")</b></span>
                             <span>Prazo: <b>@(item.QtPrazoEntrega is null ? "-" : $"{item.QtPrazoEntrega} dia(s)")</b></span>
@@ -157,6 +157,16 @@ else
 
     <RespostaJanela @ref="_janela"
                     IdCotacaoFornecedor="IdCotacaoFornecedor"
+                    Participacao="_participacao"
                     Condicoes="_condicoes"
-                    Salvo="AoSalvarRespostasAsync" />
+                    Moedas="_moedas"
+                    Unidades="_unidades"
+                    Salvo="AoSalvarRespostasAsync"
+                    AnexosPropostaAlterados="AoAlterarAnexosProposta" />
+
+    <PreenchimentoInteligenteJanela @ref="_janelaPreenchimento"
+                                    Itens="ItensRespondiveis"
+                                    Condicoes="_condicoes"
+                                    Unidades="_unidades"
+                                    Preenchido="AoPreencher" />
 }

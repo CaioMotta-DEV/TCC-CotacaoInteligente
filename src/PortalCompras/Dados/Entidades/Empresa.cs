@@ -25,11 +25,17 @@ public class Empresa
     [Column("nr_telefone")]
     public string? NrTelefone { get; set; }
 
+    [Column("ds_endereco")]
+    public string? DsEndereco { get; set; }
+
     [Column("nm_cidade")]
     public string? NmCidade { get; set; }
 
     [Column("sg_uf")]
     public string? SgUf { get; set; }
+
+    [Column("nr_cep")]
+    public string? NrCep { get; set; }
 
     [Column("fl_ativo")]
     public bool FlAtivo { get; set; } = true;

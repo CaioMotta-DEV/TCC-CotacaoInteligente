@@ -27,7 +27,10 @@ public partial class RespostaCotacao
     private ParticipacaoCotacao? _participacao;
     private List<RespostaItemModelo> _itens = [];
     private List<OpcaoCombo> _condicoes = [];
+    private List<OpcaoCombo> _moedas = [];
+    private List<UnidadeOpcao> _unidades = [];
     private RespostaJanela _janela = default!;
+    private PreenchimentoInteligenteJanela _janelaPreenchimento = default!;
     private string? _erroCarregamento;
     private bool _ajudaVisivel;
     private int _paginaAtual;
@@ -36,6 +39,12 @@ public partial class RespostaCotacao
 
     private IEnumerable<RespostaItemModelo> ItensDaPagina =>
         _itens.Skip(_paginaAtual * ItensPorPagina).Take(ItensPorPagina);
+
+    /// <summary>
+    /// Itens que ainda aceitam resposta: tudo menos os declinados.
+    /// </summary>
+    private List<RespostaItemModelo> ItensRespondiveis =>
+        _itens.Where(i => i.Situacao != SituacaoRespostaItem.Declinado).ToList();
 
     protected override async Task OnParametersSetAsync()
     {
@@ -61,6 +70,12 @@ public partial class RespostaCotacao
 
             if (_condicoes.Count == 0)
                 _condicoes = await CadastroServico.ListarCondicoesPagamentoAsync();
+
+            if (_moedas.Count == 0)
+                _moedas = await CadastroServico.ListarMoedasAsync();
+
+            if (_unidades.Count == 0)
+                _unidades = await CadastroServico.ListarUnidadesMedidaAsync();
 
             // Garante uma pagina valida depois de recarregar
             _paginaAtual = Math.Min(_paginaAtual, TotalPaginas - 1);
@@ -112,14 +127,34 @@ public partial class RespostaCotacao
     private string DescricaoCondicao(int? idCondicao) =>
         _condicoes.FirstOrDefault(c => c.Id == idCondicao)?.Descricao ?? "-";
 
+    private string DescricaoMoeda(int? idMoeda) =>
+        _moedas.FirstOrDefault(m => m.Id == idMoeda)?.Descricao.Split(" - ")[0] ?? string.Empty;
+
     // ---------- Acoes ----------
 
     private void AlternarAjuda() => _ajudaVisivel = !_ajudaVisivel;
 
+    private void AbrirPreenchimentoInteligente() => _janelaPreenchimento.Abrir();
+
+    /// <summary>
+    /// Mantem a contagem de anexos da tela alinhada com a janela (os anexos sao gravados na hora).
+    /// </summary>
+    private void AoAlterarAnexosProposta((int IdCotacaoItem, int Quantidade) alteracao)
+    {
+        var item = _itens.FirstOrDefault(i => i.IdCotacaoItem == alteracao.IdCotacaoItem);
+        if (item is not null)
+            item.QtAnexosProposta = alteracao.Quantidade;
+    }
+
     private void ResponderItem(RespostaItemModelo item) => _janela.Abrir([item], respostaEmLote: false);
 
-    private void ResponderTodas() =>
-        _janela.Abrir(_itens.Where(i => i.Situacao != SituacaoRespostaItem.Declinado).ToList(), respostaEmLote: true);
+    private void ResponderTodas() => _janela.Abrir(ItensRespondiveis, respostaEmLote: true);
+
+    /// <summary>
+    /// O Preenchimento inteligente nao grava nada: abre a resposta em lote ja preenchida para revisao.
+    /// </summary>
+    private void AoPreencher(ResultadoPreenchimento resultado) =>
+        _janela.Abrir(resultado.Itens, respostaEmLote: true, resultado);
 
     private async Task AoSalvarRespostasAsync(int quantidade)
     {

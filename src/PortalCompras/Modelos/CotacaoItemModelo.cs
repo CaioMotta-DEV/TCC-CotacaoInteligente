@@ -16,6 +16,7 @@ public class CotacaoItemModelo
     public decimal QtSolicitada { get; set; }
     public decimal? VlPrevisto { get; set; }
     public string? DsAplicacao { get; set; }
+    public int QtAnexos { get; set; }
 
     public string Produto => $"{NrCodigoInterno} - {DsProduto}";
 }

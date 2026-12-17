@@ -1,5 +1,6 @@
 using DevExpress.Blazor;
 using Microsoft.AspNetCore.Components;
+using PortalCompras.Components.Shared;
 using PortalCompras.Enums;
 using PortalCompras.Modelos;
 using PortalCompras.Resources;
@@ -47,6 +48,10 @@ public partial class CotacaoJanela
     // Painel de inclusao de fornecedor
     private int? _idFornecedorSelecionado;
     private List<string> _errosFornecedor = [];
+
+    // Anexos do item (gravados na hora, independentes do botao Salvar)
+    private AnexosJanela _janelaAnexos = default!;
+    private CotacaoItemModelo? _itemDosAnexos;
 
     private bool SomenteLeitura => _modo == ModoJanela.Visualizar;
 
@@ -226,6 +231,24 @@ public partial class CotacaoJanela
         for (var indice = 0; indice < _modelo.Itens.Count; indice++)
             _modelo.Itens[indice].NrSequencia = indice + 1;
 
+        _modelo.Itens = [.. _modelo.Itens];
+    }
+
+    // ---------- Anexos do item ----------
+
+    private async Task AbrirAnexosAsync(CotacaoItemModelo item)
+    {
+        _itemDosAnexos = item;
+        await _janelaAnexos.AbrirAsync(TipoAnexo.ItemCotacao, item.IdCotacaoItem!.Value, null,
+            $"Anexos do item {item.NrSequencia} - {item.DsProduto}", SomenteLeitura);
+    }
+
+    private void AoAlterarAnexos(int quantidade)
+    {
+        if (_itemDosAnexos is null)
+            return;
+
+        _itemDosAnexos.QtAnexos = quantidade;
         _modelo.Itens = [.. _modelo.Itens];
     }
 
